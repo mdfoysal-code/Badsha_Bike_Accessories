@@ -7,7 +7,7 @@ import type {
 } from "./db";
 
 export const MOTORCYCLE_COLUMNS =
-  "id, model_name, brand, brand_logo, price, engine_capacity, stock_quantity, status, description, specifications, image_url, images, videos, created_at, updated_at";
+  "id, brand_id, model_name, brand, brand_logo, price, engine_capacity, stock_quantity, status, description, specifications, image_url, images, videos, created_at, updated_at";
 
 export interface MotorcycleRecord extends RowDataPacket, MotorcycleRow {}
 

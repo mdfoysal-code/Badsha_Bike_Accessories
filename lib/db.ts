@@ -7,9 +7,23 @@ export interface MotorcycleMediaItem {
   media_url: string;
 }
 
+export interface BrandRow {
+  id: number;
+  name: string;
+  slug: string;
+  logo_url: string | null;
+  created_at: string;
+}
+
+export interface BrandWithBikes extends BrandRow {
+  bike_count: number;
+  bikes: MotorcycleWithMedia[];
+}
+
 /** Raw row as stored in the `motorcycles` table. */
 export interface MotorcycleRow {
   id: number;
+  brand_id: number | null;
   model_name: string;
   brand: string;
   brand_logo: string | null;

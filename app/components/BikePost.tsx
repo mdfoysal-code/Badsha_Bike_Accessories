@@ -122,10 +122,12 @@ export default function BikePost({
   bike,
   isDark,
   isBangla,
+  onOpenDetails,
 }: {
   bike: MotorcycleWithMedia;
   isDark: boolean;
   isBangla: boolean;
+  onOpenDetails?: (bike: MotorcycleWithMedia) => void;
 }) {
   const scrollerRef = useRef<HTMLDivElement | null>(null);
   const [activeSlide, setActiveSlide] = useState(0);
@@ -460,7 +462,9 @@ export default function BikePost({
             </span>
             <button
               type="button"
-              onClick={() => setShowDetails(true)}
+              onClick={() =>
+                onOpenDetails ? onOpenDetails(bike) : setShowDetails(true)
+              }
               className="cursor-pointer rounded-lg bg-[#0095f6] px-4 py-1.5 text-sm font-semibold text-white transition hover:bg-[#1877f2]"
             >
               {labels.details}
