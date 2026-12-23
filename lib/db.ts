@@ -1,0 +1,58 @@
+import mysql, { type Pool } from "mysql2/promise";
+
+export type MotorcycleStatus = "Available" | "Not in Stock";
+
+export interface MotorcycleMediaItem {
+  media_type: "image" | "video";
+  media_url: string;
+}
+
+/** Raw row as stored in the `motorcycles` table. */
+export interface MotorcycleRow {
+  id: number;
+  model_name: string;
+  brand: string;
+  brand_logo: string | null;
+  price: string;
+  engine_capacity: number | null;
+  stock_quantity: number | null;
+  status: MotorcycleStatus;
+  description: string | null;
+  specifications: string | null;
+  image_url: string | null;
+  /** JSON array string, e.g. ["/bikes/a.jpg","/bikes/b.jpg"] */
+  images: string | null;
+  /** JSON array string, e.g. ["/bikes/a.mp4"] */
+  videos: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+/** Shape returned by the API: one bike = one post. */
+export interface MotorcycleWithMedia
+  extends Omit<MotorcycleRow, "images" | "videos"> {
+  images: string[];
+  videos: string[];
+  media: MotorcycleMediaItem[];
+}
+
+const globalForMysql = globalThis as unknown as {
+  mysqlPool?: Pool;
+};
+
+export function getDbPool(): Pool {
+  if (!globalForMysql.mysqlPool) {
+    globalForMysql.mysqlPool = mysql.createPool({
+      host: process.env.MYSQL_HOST ?? "127.0.0.1",
+      port: Number(process.env.MYSQL_PORT ?? 3306),
+      user: process.env.MYSQL_USER ?? "root",
+      password: process.env.MYSQL_PASSWORD ?? "",
+      database: process.env.MYSQL_DATABASE ?? "2ndhand_motorcycle_showroom",
+      waitForConnections: true,
+      connectionLimit: 10,
+      queueLimit: 0,
+    });
+  }
+
+  return globalForMysql.mysqlPool;
+}
