@@ -4,7 +4,7 @@
 
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import type { MotorcycleWithMedia } from "@/lib/db";
-import { formatPrice, parseSpecifications } from "./BikePost";
+import { formatPrice, isLogoImage, parseSpecifications } from "./BikePost";
 
 export const MAP_URL = "https://share.google/gTP5R3fyJWhvMEJkQ";
 export const FACEBOOK_URL =
@@ -14,25 +14,14 @@ export const WHATSAPP_URL = "https://wa.me/8801700000000";
 export const GMAIL_ADDRESS = "badshabikeaccessories@gmail.com";
 export const PHONE_NUMBER = "+880 1700-000000";
 
-function formatDate(iso: string, isBangla: boolean): string {
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return "";
-  return d.toLocaleDateString(isBangla ? "bn-BD" : "en-US", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
-}
-
 export function BrandLogoBadge({
   brand,
   logoUrl,
-  isDark,
-  size = "h-9 w-9",
+  size = "h-10 w-10",
 }: {
   brand: string;
   logoUrl?: string | null;
-  isDark: boolean;
+  isDark?: boolean;
   size?: string;
 }) {
   const slug = brand
@@ -47,17 +36,13 @@ export function BrandLogoBadge({
     <span
       className={`flex ${size} shrink-0 items-center justify-center rounded-full bg-gradient-to-tr from-[#feda75] via-[#d62976] to-[#4f5bd5] p-[2px]`}
     >
-      <span
-        className={`flex h-full w-full items-center justify-center overflow-hidden rounded-full ${
-          isDark ? "bg-black" : "bg-white"
-        }`}
-      >
+      <span className="flex h-full w-full items-center justify-center overflow-hidden rounded-full bg-white">
         {!failed ? (
           <img
             src={src}
             alt={`${brand} logo`}
             onError={() => setFailed(true)}
-            className="h-full w-full object-contain p-1"
+            className="h-full w-full object-contain p-0.5"
           />
         ) : (
           <span className="flex h-full w-full items-center justify-center bg-[#0095f6] text-xs font-black text-white">
@@ -167,7 +152,6 @@ export function BikeDetailsModal({
       ? [{ key: t.stock, value: String(bike.stock_quantity) }]
       : []),
     ...specEntries,
-    { key: t.posted, value: formatDate(bike.created_at, isBangla) },
   ];
 
   return (
@@ -260,7 +244,11 @@ export function BikeDetailsModal({
                         <img
                           src={item.media_url}
                           alt={`${bike.model_name} ${idx + 1}`}
-                          className="h-full w-full object-cover"
+                          className={
+                            isLogoImage(item.media_url)
+                              ? "h-full w-full bg-white object-contain p-10"
+                              : "h-full w-full object-cover"
+                          }
                         />
                       )}
                       {item.media_type === "video" && (

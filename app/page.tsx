@@ -5,7 +5,7 @@
 import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
 import type { BrandWithBikes, MotorcycleWithMedia } from "@/lib/db";
-import BikePost, { formatPrice } from "./components/BikePost";
+import BikePost, { formatPrice, isLogoImage } from "./components/BikePost";
 import {
   AboutModal,
   BikeDetailsModal,
@@ -49,7 +49,9 @@ function CompactBikeCard({
             src={thumb}
             alt={bike.model_name}
             loading="lazy"
-            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+            className={`h-full w-full transition-transform duration-300 group-hover:scale-105 ${
+              isLogoImage(thumb) ? "bg-white object-contain p-5" : "object-cover"
+            }`}
           />
         ) : (
           <div className="flex h-full w-full items-center justify-center text-xs text-neutral-400">
@@ -236,20 +238,18 @@ export default function Home() {
               }}
               className="flex min-w-0 cursor-pointer items-center gap-2.5 text-left"
             >
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-tr from-[#feda75] via-[#d62976] to-[#4f5bd5] p-[2px]">
-                <span
-                  className={`flex h-full w-full items-center justify-center rounded-full text-sm font-bold ${
-                    isDark ? "bg-black text-white" : "bg-white text-black"
-                  }`}
-                >
-                  B
-                </span>
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-tr from-[#feda75] via-[#d62976] to-[#4f5bd5] p-[2px] sm:h-11 sm:w-11">
+                <img
+                  src="/logo.jpg"
+                  alt="Badsha Bike Accessories Logo"
+                  className="h-full w-full rounded-full bg-black object-cover"
+                />
               </span>
               <h1
                 className={`truncate leading-none select-none ${
                   isBangla
                     ? "text-lg font-bold sm:text-2xl"
-                    : "font-[family-name:var(--font-ig-logo)] text-2xl sm:text-4xl"
+                    : "font-['Times_New_Roman',Times,serif] text-2xl font-bold tracking-normal sm:text-3xl"
                 } ${isDark ? "text-white" : "text-[#000000]"}`}
               >
                 {t.title}
@@ -565,29 +565,29 @@ export default function Home() {
         ) : (
           /* PAGE 1: Landing Page */
           <div className="space-y-8 pb-12">
-            {/* Category Bento Grid (PDF Page 1) */}
+            {/* Category cards (PDF Page 1): big Second-hand | Electric + Bike parts */}
             <section
               aria-label="Categories"
-              className="grid grid-cols-1 gap-4 md:grid-cols-2"
+              className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-rows-2"
             >
-              {/* Left large card: Second-hand bike (All bike) */}
+              {/* Second-hand bike (largest card) */}
               <button
                 type="button"
                 onClick={() => setView("second-hand")}
-                className="group relative min-h-[220px] cursor-pointer overflow-hidden rounded-2xl border border-white/15 bg-black text-left shadow-lg md:min-h-[300px]"
+                className="group relative col-span-2 h-[420px] cursor-pointer overflow-hidden rounded-2xl border border-white/15 bg-black text-left shadow-lg sm:h-[460px] md:col-span-1 md:row-span-2 md:h-auto md:min-h-[480px]"
               >
                 <img
-                  src="/bikes/street-160.jpg"
+                  src="/categories/second-hand.jpg"
                   alt="Second-hand bike"
-                  className="h-full w-full object-cover opacity-70 transition-transform duration-500 group-hover:scale-105"
+                  className="absolute inset-0 h-full w-full object-cover object-[center_58%] transition-transform duration-500 group-hover:scale-105"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-black/20" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-black/35" />
                 <div className="absolute inset-0 flex flex-col justify-between p-5 sm:p-6">
-                  <span className="text-2xl font-extrabold text-white drop-shadow sm:text-3xl">
+                  <span className="text-3xl font-black tracking-tight text-white drop-shadow-md sm:text-4xl lg:text-5xl">
                     {t.secondHand}
                   </span>
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm font-semibold text-white/85">
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="text-sm font-semibold text-white/90">
                       {t.allBike} ({bikes.length})
                     </span>
                     <span className="rounded-full bg-[#0095f6] px-3.5 py-1 text-xs font-bold text-white">
@@ -597,51 +597,43 @@ export default function Home() {
                 </div>
               </button>
 
-              {/* Right column: Electric-bike + Bike parts */}
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-1">
-                <button
-                  type="button"
-                  onClick={() => setView("electric")}
-                  className="group relative min-h-[142px] cursor-pointer overflow-hidden rounded-2xl border border-white/15 bg-black text-left shadow-lg"
-                >
-                  <img
-                    src="/bikes/takyon-101.jpg"
-                    alt="Electric bike"
-                    className="h-full w-full object-cover opacity-65 transition-transform duration-500 group-hover:scale-105"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/40 to-transparent" />
-                  <div className="absolute inset-0 flex items-end p-5">
-                    <span className="text-xl font-extrabold text-white drop-shadow sm:text-2xl">
-                      {t.electricBike}
-                    </span>
-                  </div>
-                </button>
+              {/* Electric-bike (smaller card) */}
+              <button
+                type="button"
+                onClick={() => setView("electric")}
+                className="group relative h-40 cursor-pointer overflow-hidden rounded-2xl border border-white/15 bg-black text-left shadow-lg sm:h-48 md:h-auto"
+              >
+                <img
+                  src="/categories/electric.jpg"
+                  alt="Electric bike"
+                  className="absolute inset-0 h-full w-full object-contain p-2 transition-transform duration-500 group-hover:scale-105"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
+                <div className="absolute inset-0 flex items-end p-4 sm:p-5">
+                  <span className="text-lg font-extrabold text-white drop-shadow sm:text-2xl">
+                    {t.electricBike}
+                  </span>
+                </div>
+              </button>
 
-                <button
-                  type="button"
-                  onClick={() => setView("parts")}
-                  className="group relative min-h-[142px] cursor-pointer overflow-hidden rounded-2xl border border-white/15 bg-gradient-to-br from-[#1f2937] via-[#111827] to-black text-left shadow-lg"
-                >
-                  <div className="absolute inset-0 flex items-center justify-end pr-6 opacity-20 transition-transform duration-500 group-hover:scale-110">
-                    <svg
-                      className="h-24 w-24 text-white"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
-                      strokeWidth={1.5}
-                    >
-                      <circle cx="12" cy="12" r="9" />
-                      <circle cx="12" cy="12" r="3" />
-                      <path d="M12 3v6M12 15v6M3 12h6M15 12h6" />
-                    </svg>
-                  </div>
-                  <div className="relative flex h-full items-end p-5">
-                    <span className="text-xl font-extrabold text-white drop-shadow sm:text-2xl">
-                      {t.bikeParts}
-                    </span>
-                  </div>
-                </button>
-              </div>
+              {/* Bike parts */}
+              <button
+                type="button"
+                onClick={() => setView("parts")}
+                className="group relative h-40 cursor-pointer overflow-hidden rounded-2xl border border-white/15 bg-black text-left shadow-lg sm:h-48 md:h-auto"
+              >
+                <img
+                  src="/categories/parts.jpg"
+                  alt="Bike parts"
+                  className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent" />
+                <div className="absolute inset-0 flex items-end p-4 sm:p-5">
+                  <span className="text-lg font-extrabold text-white drop-shadow sm:text-2xl">
+                    {t.bikeParts}
+                  </span>
+                </div>
+              </button>
             </section>
 
             {/* Random Available bikes section (PDF Page 1) */}

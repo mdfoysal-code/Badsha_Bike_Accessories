@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Grand_Hotel, Inter, Noto_Sans_Bengali } from "next/font/google";
+import { Grand_Hotel, Hind_Siliguri, Inter } from "next/font/google";
 import "./globals.css";
 
 const grandHotel = Grand_Hotel({
@@ -13,9 +13,9 @@ const inter = Inter({
   subsets: ["latin"],
 });
 
-const notoSansBengali = Noto_Sans_Bengali({
+const hindSiliguri = Hind_Siliguri({
   variable: "--font-ig-bn",
-  subsets: ["bengali"],
+  subsets: ["bengali", "latin"],
   weight: ["400", "500", "600", "700"],
 });
 
@@ -28,7 +28,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${grandHotel.variable} ${inter.variable} ${notoSansBengali.variable} h-full antialiased`}
+      className={`${grandHotel.variable} ${inter.variable} ${hindSiliguri.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col font-sans">{children}</body>
     </html>

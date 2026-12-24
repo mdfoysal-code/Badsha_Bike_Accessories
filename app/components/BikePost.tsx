@@ -58,14 +58,9 @@ export function formatPrice(price: string): string {
   return `৳ ${num.toLocaleString("en-IN")}`;
 }
 
-function formatDate(iso: string, isBangla: boolean): string {
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return "";
-  return d.toLocaleDateString(isBangla ? "bn-BD" : "en-US", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
+/** True when a media URL is a brand logo (used as a placeholder photo). */
+export function isLogoImage(url: string | null | undefined): boolean {
+  return typeof url === "string" && url.startsWith("/brands/");
 }
 
 /**
@@ -76,12 +71,11 @@ function formatDate(iso: string, isBangla: boolean): string {
 function BrandAvatar({
   brand,
   logoUrl,
-  isDark,
-  size = "h-9 w-9",
+  size = "h-10 w-10",
 }: {
   brand: string;
   logoUrl?: string | null;
-  isDark: boolean;
+  isDark?: boolean;
   size?: string;
 }) {
   const slug = brandSlug(brand);
@@ -93,17 +87,13 @@ function BrandAvatar({
     <span
       className={`flex ${size} shrink-0 items-center justify-center rounded-full bg-gradient-to-tr from-[#feda75] via-[#d62976] to-[#4f5bd5] p-[2px]`}
     >
-      <span
-        className={`flex h-full w-full items-center justify-center overflow-hidden rounded-full ${
-          isDark ? "bg-black" : "bg-white"
-        }`}
-      >
+      <span className="flex h-full w-full items-center justify-center overflow-hidden rounded-full bg-white">
         {!failed ? (
           <img
             src={src}
             alt={`${brand} logo`}
             onError={() => setFailed(true)}
-            className="h-full w-full object-contain p-1"
+            className="h-full w-full object-contain p-0.5"
           />
         ) : (
           <span
@@ -301,7 +291,11 @@ export default function BikePost({
                         src={item.media_url}
                         alt={`${bike.brand} ${bike.model_name} photo ${idx + 1}`}
                         loading="lazy"
-                        className="h-full w-full object-cover"
+                        className={
+                          isLogoImage(item.media_url)
+                            ? "h-full w-full bg-white object-contain p-10"
+                            : "h-full w-full object-cover"
+                        }
                       />
                     )}
 
@@ -452,14 +446,8 @@ export default function BikePost({
               <span>{bike.engine_capacity} cc</span>
             </p>
           )}
-          {bike.description && (
-            <p className="line-clamp-2 pt-1">{bike.description}</p>
-          )}
 
-          <div className="mt-auto flex items-center justify-between gap-3 pt-3">
-            <span className={`text-[11px] uppercase tracking-wide ${muted}`}>
-              {formatDate(bike.created_at, isBangla)}
-            </span>
+          <div className="mt-auto flex items-center justify-end pt-3">
             <button
               type="button"
               onClick={() =>
@@ -545,10 +533,6 @@ export default function BikePost({
                     <dd className={`text-right font-semibold ${row.accent ?? ""}`}>{row.value}</dd>
                   </div>
                 ))}
-                <div className="flex items-start justify-between gap-4 px-4 py-2.5 text-sm">
-                  <dt className={`font-semibold ${muted}`}>{labels.posted}</dt>
-                  <dd className="text-right font-semibold">{formatDate(bike.created_at, isBangla)}</dd>
-                </div>
               </dl>
 
               {media.length > 0 && (
