@@ -56,14 +56,22 @@ const globalForMysql = globalThis as unknown as {
 
 export function getDbPool(): Pool {
   if (!globalForMysql.mysqlPool) {
-    const useSsl = process.env.MYSQL_SSL === "true";
+    const host = process.env.MYSQL_HOST ?? "127.0.0.1";
+    const isLocalHost = host === "127.0.0.1" || host === "localhost";
+    const sslEnv = process.env.MYSQL_SSL?.trim().toLowerCase();
+    const useSsl =
+      sslEnv === "true" ||
+      sslEnv === "1" ||
+      (sslEnv !== "false" && sslEnv !== "0" && !isLocalHost);
     globalForMysql.mysqlPool = mysql.createPool({
-      host: process.env.MYSQL_HOST ?? "127.0.0.1",
+      host,
       port: Number(process.env.MYSQL_PORT ?? 3306),
       user: process.env.MYSQL_USER ?? "root",
       password: process.env.MYSQL_PASSWORD ?? "",
       database: process.env.MYSQL_DATABASE ?? "2ndhand_motorcycle_showroom",
-      ...(useSsl ? { ssl: { minVersion: "TLSv1.2", rejectUnauthorized: true } } : {}),
+      ...(useSsl
+        ? { ssl: { minVersion: "TLSv1.2", rejectUnauthorized: true } }
+        : {}),
       waitForConnections: true,
       connectionLimit: 10,
       queueLimit: 0,
