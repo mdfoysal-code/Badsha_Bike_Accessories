@@ -5,7 +5,8 @@
 import Image from "next/image";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { BrandWithBikes, MotorcycleWithMedia } from "@/lib/db";
-import BikePost, { formatPrice, isLogoImage } from "./components/BikePost";
+import { formatPrice, isLogoImage } from "./components/BikePost";
+import BikeShowcase3D from "./components/BikeShowcase3D";
 import {
   AboutModal,
   BikeDetailsModal,
@@ -831,17 +832,11 @@ export default function Home() {
                   {t.empty}
                 </div>
               ) : (
-                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                  {randomAvailableBikes.map((bike) => (
-                    <BikePost
-                      key={bike.id}
-                      bike={bike}
-                      isDark={isDark}
-                      isBangla={isBangla}
-                      onOpenDetails={openDetails}
-                    />
-                  ))}
-                </div>
+                <BikeShowcase3D
+                  bikes={randomAvailableBikes}
+                  isBangla={isBangla}
+                  onOpenDetails={openDetails}
+                />
               )}
             </section>
           </div>
