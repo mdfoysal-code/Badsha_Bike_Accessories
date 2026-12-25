@@ -401,7 +401,7 @@ export default function Home() {
             </button>
 
             {/* Right Controls: Dark/Light + Eng/Bang */}
-            <div className="flex shrink-0 items-center gap-2">
+            <div className="ml-auto flex shrink-0 items-center gap-2">
               <button
                 type="button"
                 onClick={() => setIsDark((prev) => !prev)}
