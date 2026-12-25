@@ -197,12 +197,12 @@ export default function BikeShowcase3D({
               const thumb = bike.images[0] ?? bike.image_url;
               const hasVideo = bike.videos.length > 0;
 
-              // Circular arc positioning
+              // Circular arc positioning (centered via transform only, no Tailwind translate)
               const tx =
                 offset === 0
                   ? 0
-                  : offset * (abs === 1 ? 58 : 96);
-              const tz = isCenter ? 70 : abs === 1 ? -75 : -190;
+                  : offset * (abs === 1 ? 62 : 108);
+              const tz = isCenter ? 60 : abs === 1 ? -80 : -190;
               const ry = isCenter ? tilt.ry : offset > 0 ? -28 : 28;
               const rx = isCenter ? tilt.rx : 0;
               const scale = isCenter ? 1 : abs === 1 ? 0.78 : 0.6;
@@ -222,13 +222,13 @@ export default function BikeShowcase3D({
                     }
                   }}
                   aria-label={`${bike.brand} ${bike.model_name}`}
-                  className={`group absolute left-1/2 top-1/2 h-[245px] w-[220px] -translate-x-1/2 -translate-y-1/2 cursor-pointer overflow-hidden rounded-2xl border bg-[#0b0f13] text-left transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] sm:h-[300px] sm:w-[270px] md:h-[330px] md:w-[300px] ${
+                  className={`group absolute left-1/2 top-[46%] h-[235px] w-[215px] cursor-pointer overflow-hidden rounded-2xl border bg-[#0b0f13] text-left transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] sm:h-[290px] sm:w-[265px] md:h-[320px] md:w-[295px] ${
                     isCenter
                       ? "border-white/40 shadow-[0_24px_65px_rgba(0,0,0,0.8)]"
                       : "border-white/15 shadow-[0_14px_35px_rgba(0,0,0,0.6)] hover:border-white/30"
                   }`}
                   style={{
-                    transform: `translate3d(-50%, -54%, ${tz}px) translateX(${tx}%) rotateY(${ry}deg) rotateX(${rx}deg) scale(${scale})`,
+                    transform: `translate3d(-50%, -50%, ${tz}px) translateX(${tx}%) rotateY(${ry}deg) rotateX(${rx}deg) scale(${scale})`,
                     opacity,
                     zIndex,
                   }}
