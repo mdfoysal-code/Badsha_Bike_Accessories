@@ -3,7 +3,7 @@
 /* eslint-disable @next/next/no-img-element */
 
 import Image from "next/image";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { BrandWithBikes, MotorcycleWithMedia } from "@/lib/db";
 import BikePost, { formatPrice, isLogoImage } from "./components/BikePost";
 import {
@@ -20,6 +20,24 @@ import {
 } from "./components/BikeModals";
 
 type ViewMode = "landing" | "second-hand" | "electric" | "parts";
+
+type NavState = {
+  __badshaNav: true;
+  depth: number;
+  view: ViewMode;
+  detailsBikeId: number | null;
+  bookingBikeId: number | null;
+  showAbout: boolean;
+};
+
+const INITIAL_NAV_STATE: NavState = {
+  __badshaNav: true,
+  depth: 0,
+  view: "landing",
+  detailsBikeId: null,
+  bookingBikeId: null,
+  showAbout: false,
+};
 
 /** Compact 1/4-size bike card for Brand groups (Page 2) & Search (Page 5) */
 function CompactBikeCard({
@@ -96,6 +114,131 @@ export default function Home() {
     null
   );
   const [showAbout, setShowAbout] = useState(false);
+
+  // Keep latest bikes accessible inside popstate listener
+  const bikesRef = useRef<MotorcycleWithMedia[]>([]);
+  useEffect(() => {
+    bikesRef.current = bikes;
+  }, [bikes]);
+
+  // Helper to apply a history NavState to React state
+  const applyNavState = useCallback((state: NavState) => {
+    setView(state.view);
+    setShowAbout(state.showAbout);
+    setDetailsBike(
+      state.detailsBikeId !== null
+        ? bikesRef.current.find((b) => b.id === state.detailsBikeId) ?? null
+        : null
+    );
+    setBookingBike(
+      state.bookingBikeId !== null
+        ? bikesRef.current.find((b) => b.id === state.bookingBikeId) ?? null
+        : null
+    );
+  }, []);
+
+  // Sync views & modals with browser history so mobile Back button navigates step-by-step
+  useEffect(() => {
+    const current = window.history.state as Partial<NavState> | null;
+    if (!current || !current.__badshaNav) {
+      window.history.replaceState(INITIAL_NAV_STATE, "");
+    }
+
+    const handlePopState = (event: PopStateEvent) => {
+      const state = event.state as Partial<NavState> | null;
+      if (state && state.__badshaNav) {
+        applyNavState({
+          __badshaNav: true,
+          depth: typeof state.depth === "number" ? state.depth : 0,
+          view: state.view ?? "landing",
+          detailsBikeId: state.detailsBikeId ?? null,
+          bookingBikeId: state.bookingBikeId ?? null,
+          showAbout: Boolean(state.showAbout),
+        });
+      } else {
+        applyNavState(INITIAL_NAV_STATE);
+      }
+    };
+
+    window.addEventListener("popstate", handlePopState);
+    return () => window.removeEventListener("popstate", handlePopState);
+  }, [applyNavState]);
+
+  const pushNav = useCallback(
+    (partial: Partial<Omit<NavState, "__badshaNav" | "depth">>) => {
+      const current = window.history.state as Partial<NavState> | null;
+      const baseDepth =
+        current && current.__badshaNav && typeof current.depth === "number"
+          ? current.depth
+          : 0;
+      const next: NavState = {
+        __badshaNav: true,
+        depth: baseDepth + 1,
+        view: partial.view ?? view,
+        detailsBikeId:
+          partial.detailsBikeId !== undefined
+            ? partial.detailsBikeId
+            : detailsBike?.id ?? null,
+        bookingBikeId:
+          partial.bookingBikeId !== undefined
+            ? partial.bookingBikeId
+            : bookingBike?.id ?? null,
+        showAbout: partial.showAbout ?? showAbout,
+      };
+      window.history.pushState(next, "");
+      applyNavState(next);
+    },
+    [applyNavState, bookingBike, detailsBike, showAbout, view]
+  );
+
+  const navigateBack = useCallback(() => {
+    const current = window.history.state as Partial<NavState> | null;
+    if (
+      current &&
+      current.__badshaNav &&
+      typeof current.depth === "number" &&
+      current.depth > 0
+    ) {
+      window.history.back();
+    } else {
+      window.history.replaceState(INITIAL_NAV_STATE, "");
+      applyNavState(INITIAL_NAV_STATE);
+    }
+  }, [applyNavState]);
+
+  const openView = useCallback(
+    (nextView: ViewMode) => {
+      if (nextView === view && !detailsBike && !bookingBike && !showAbout) {
+        return;
+      }
+      pushNav({
+        view: nextView,
+        detailsBikeId: null,
+        bookingBikeId: null,
+        showAbout: false,
+      });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    },
+    [bookingBike, detailsBike, pushNav, showAbout, view]
+  );
+
+  const openDetails = useCallback(
+    (bike: MotorcycleWithMedia) => {
+      pushNav({ detailsBikeId: bike.id, bookingBikeId: null, showAbout: false });
+    },
+    [pushNav]
+  );
+
+  const openBooking = useCallback(
+    (bike: MotorcycleWithMedia) => {
+      pushNav({ detailsBikeId: null, bookingBikeId: bike.id, showAbout: false });
+    },
+    [pushNav]
+  );
+
+  const openAbout = useCallback(() => {
+    pushNav({ showAbout: true, detailsBikeId: null, bookingBikeId: null });
+  }, [pushNav]);
 
   useEffect(() => {
     let cancelled = false;
@@ -234,8 +377,8 @@ export default function Home() {
             <button
               type="button"
               onClick={() => {
-                setView("landing");
                 setSearchQuery("");
+                openView("landing");
               }}
               className="flex min-w-0 cursor-pointer items-center gap-2.5 text-left"
             >
@@ -381,7 +524,7 @@ export default function Home() {
           >
             <button
               type="button"
-              onClick={() => setShowAbout(true)}
+              onClick={openAbout}
               className={pillClass}
             >
               {t.about}
@@ -436,7 +579,7 @@ export default function Home() {
         {!isSearching && view !== "landing" && (
           <button
             type="button"
-            onClick={() => setView("landing")}
+            onClick={navigateBack}
             className={`mb-5 inline-flex cursor-pointer items-center gap-2 rounded-lg border px-4 py-2 text-sm font-semibold backdrop-blur-md transition ${
               isDark
                 ? "border-[#262626] bg-black/80 text-white hover:bg-[#262626]"
@@ -491,7 +634,7 @@ export default function Home() {
                     key={bike.id}
                     bike={bike}
                     isDark={isDark}
-                    onClick={() => setDetailsBike(bike)}
+                    onClick={() => openDetails(bike)}
                   />
                 ))}
               </div>
@@ -548,7 +691,7 @@ export default function Home() {
                         key={bike.id}
                         bike={bike}
                         isDark={isDark}
-                        onClick={() => setDetailsBike(bike)}
+                        onClick={() => openDetails(bike)}
                       />
                     ))}
                   </div>
@@ -582,7 +725,7 @@ export default function Home() {
               {/* Second-hand bike (largest card) */}
               <button
                 type="button"
-                onClick={() => setView("second-hand")}
+                onClick={() => openView("second-hand")}
                 className="group relative col-span-2 h-[420px] cursor-pointer overflow-hidden rounded-2xl border border-white/15 bg-black text-left shadow-lg sm:h-[460px] md:col-span-1 md:row-span-2 md:h-auto md:min-h-[480px]"
               >
                 <img
@@ -609,7 +752,7 @@ export default function Home() {
               {/* Electric-bike (smaller card) */}
               <button
                 type="button"
-                onClick={() => setView("electric")}
+                onClick={() => openView("electric")}
                 className="group relative h-40 cursor-pointer overflow-hidden rounded-2xl border border-white/15 bg-black text-left shadow-lg sm:h-48 md:h-auto"
               >
                 <img
@@ -628,7 +771,7 @@ export default function Home() {
               {/* Bike parts */}
               <button
                 type="button"
-                onClick={() => setView("parts")}
+                onClick={() => openView("parts")}
                 className="group relative h-40 cursor-pointer overflow-hidden rounded-2xl border border-white/15 bg-black text-left shadow-lg sm:h-48 md:h-auto"
               >
                 <img
@@ -695,7 +838,7 @@ export default function Home() {
                       bike={bike}
                       isDark={isDark}
                       isBangla={isBangla}
-                      onOpenDetails={(b) => setDetailsBike(b)}
+                      onOpenDetails={openDetails}
                     />
                   ))}
                 </div>
@@ -710,7 +853,7 @@ export default function Home() {
         <AboutModal
           isDark={isDark}
           isBangla={isBangla}
-          onClose={() => setShowAbout(false)}
+          onClose={navigateBack}
         />
       )}
 
@@ -719,11 +862,8 @@ export default function Home() {
           bike={detailsBike}
           isDark={isDark}
           isBangla={isBangla}
-          onClose={() => setDetailsBike(null)}
-          onBookNow={(bike) => {
-            setDetailsBike(null);
-            setBookingBike(bike);
-          }}
+          onClose={navigateBack}
+          onBookNow={openBooking}
         />
       )}
 
@@ -732,11 +872,11 @@ export default function Home() {
           bike={bookingBike}
           isDark={isDark}
           isBangla={isBangla}
-          onClose={() => setBookingBike(null)}
+          onClose={navigateBack}
           onDone={() => {
-            setBookingBike(null);
-            setView("landing");
             setSearchQuery("");
+            window.history.replaceState(INITIAL_NAV_STATE, "");
+            applyNavState(INITIAL_NAV_STATE);
           }}
         />
       )}
