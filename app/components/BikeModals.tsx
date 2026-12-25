@@ -5,6 +5,7 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import type { MotorcycleWithMedia } from "@/lib/db";
 import { formatPrice, isLogoImage, parseSpecifications } from "./BikePost";
+import ImageLightbox from "./ImageLightbox";
 
 export const MAP_URL = "https://share.google/gTP5R3fyJWhvMEJkQ";
 export const FACEBOOK_URL =
@@ -70,6 +71,7 @@ export function BikeDetailsModal({
 }) {
   const scrollerRef = useRef<HTMLDivElement | null>(null);
   const [activeSlide, setActiveSlide] = useState(0);
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const media = bike.media;
   const isAvailable = bike.status === "Available";
   const price = formatPrice(bike.price);
@@ -244,11 +246,12 @@ export function BikeDetailsModal({
                         <img
                           src={item.media_url}
                           alt={`${bike.model_name} ${idx + 1}`}
-                          className={
+                          onClick={() => setLightboxIndex(idx)}
+                          className={`cursor-zoom-in ${
                             isLogoImage(item.media_url)
                               ? "h-full w-full bg-white object-contain p-10"
                               : "h-full w-full object-cover"
-                          }
+                          }`}
                         />
                       )}
                       {item.media_type === "video" && (
@@ -369,6 +372,15 @@ export function BikeDetailsModal({
           </button>
         </div>
       </div>
+
+      {lightboxIndex !== null && (
+        <ImageLightbox
+          media={media}
+          initialIndex={lightboxIndex}
+          title={`${bike.brand} ${bike.model_name}`}
+          onClose={() => setLightboxIndex(null)}
+        />
+      )}
     </div>
   );
 }

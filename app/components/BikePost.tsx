@@ -5,6 +5,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { MotorcycleWithMedia } from "@/lib/db";
+import ImageLightbox from "./ImageLightbox";
 
 const BRAND_COLORS: Record<string, string> = {
   yamaha: "#0033a0",
@@ -122,6 +123,7 @@ export default function BikePost({
   const scrollerRef = useRef<HTMLDivElement | null>(null);
   const [activeSlide, setActiveSlide] = useState(0);
   const [showDetails, setShowDetails] = useState(false);
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
   const media = bike.media;
   const isAvailable = bike.status === "Available";
@@ -275,11 +277,12 @@ export default function BikePost({
                         src={item.media_url}
                         alt={`${bike.brand} ${bike.model_name} photo ${idx + 1}`}
                         loading="lazy"
-                        className={
+                        onClick={() => setLightboxIndex(idx)}
+                        className={`cursor-zoom-in ${
                           isLogoImage(item.media_url)
                             ? "h-full w-full bg-white object-contain p-10"
                             : "h-full w-full object-cover"
-                        }
+                        }`}
                       />
                     )}
 
@@ -509,6 +512,15 @@ export default function BikePost({
             </div>
           </div>
         </div>
+      )}
+
+      {lightboxIndex !== null && (
+        <ImageLightbox
+          media={media}
+          initialIndex={lightboxIndex}
+          title={`${bike.brand} ${bike.model_name}`}
+          onClose={() => setLightboxIndex(null)}
+        />
       )}
     </>
   );
