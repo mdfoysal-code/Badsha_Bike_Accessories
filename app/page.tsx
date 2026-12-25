@@ -364,14 +364,22 @@ export default function Home() {
         />
       </div>
 
-      {/* Top Header (Matches PDF Page 1) */}
-      <header
-        className={`sticky top-0 z-20 border-b backdrop-blur-xl transition-colors duration-300 ${
-          isDark
-            ? "border-[#262626] bg-black/80"
-            : "border-[#dbdbdb]/80 bg-white/85"
-        }`}
-      >
+      {/* Top Header (Matches PDF Page 1) - lightly blurred beach seamlessly fading into unblurred beach */}
+      <header className="sticky top-0 z-20 transition-colors duration-300">
+        <div
+          aria-hidden="true"
+          className={`pointer-events-none absolute inset-x-0 top-0 -bottom-6 -z-10 bg-gradient-to-b backdrop-blur-md ${
+            isDark
+              ? "from-black/25 via-black/10 to-transparent"
+              : "from-white/25 via-white/10 to-transparent"
+          }`}
+          style={{
+            WebkitMaskImage:
+              "linear-gradient(to bottom, black 65%, transparent 100%)",
+            maskImage:
+              "linear-gradient(to bottom, black 65%, transparent 100%)",
+          }}
+        />
         <div className="mx-auto max-w-7xl px-4 py-3 sm:px-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             {/* Brand Logo + Wordmark */}
