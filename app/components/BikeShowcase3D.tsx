@@ -135,24 +135,12 @@ export default function BikeShowcase3D({
 
   return (
     <>
-      <div className="relative overflow-hidden rounded-3xl border border-white/15 bg-gradient-to-b from-[#0b1014] via-[#06090b] to-[#040608] px-3 py-6 text-white shadow-[0_30px_90px_rgba(0,0,0,0.65)] sm:px-6 sm:py-8">
-        {/* Dynamic radial ambient glow matching active bike brand */}
+      <div className="relative overflow-x-clip py-4 text-white sm:py-6">
+        {/* Dynamic radial ambient glow matching active bike brand (no box, blends onto beach) */}
         <div
-          className="pointer-events-none absolute inset-0 transition-all duration-700 ease-out"
+          className="pointer-events-none absolute left-1/2 top-[38%] h-[420px] w-[420px] -translate-x-1/2 -translate-y-1/2 rounded-full transition-all duration-700 ease-out sm:h-[520px] sm:w-[620px]"
           style={{
-            background: `radial-gradient(circle at 50% 42%, ${glow.primary} 0%, ${glow.secondary} 32%, transparent 68%)`,
-          }}
-        />
-
-        {/* Subtle overhead studio light ring */}
-        <div className="pointer-events-none absolute left-1/2 top-3 h-24 w-[280px] -translate-x-1/2 rounded-full border border-white/15 bg-white/[0.03] blur-[1px] sm:w-[420px]" />
-
-        {/* Subtle studio grid horizon */}
-        <div
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-44 opacity-25"
-          style={{
-            background:
-              "radial-gradient(ellipse at 50% 0%, rgba(255,255,255,0.18), transparent 65%)",
+            background: `radial-gradient(circle at center, ${glow.primary} 0%, ${glow.secondary} 36%, transparent 72%)`,
           }}
         />
 
@@ -310,7 +298,7 @@ export default function BikeShowcase3D({
         {/* Glassmorphism Active Bike Panel: Brand/Model + Price (left) & Details (right) */}
         <div
           key={activeBike.id}
-          className="relative z-30 mx-auto mt-3 max-w-2xl rounded-2xl border border-white/15 bg-white/[0.06] p-3.5 shadow-[0_12px_40px_rgba(0,0,0,0.45)] backdrop-blur-xl sm:p-4"
+          className="relative z-30 mx-auto mt-3 max-w-2xl rounded-2xl border border-white/20 bg-black/50 p-3.5 shadow-[0_12px_40px_rgba(0,0,0,0.4)] backdrop-blur-xl sm:p-4"
         >
           <div className="flex min-w-0 items-center gap-3">
             <BrandLogoBadge
