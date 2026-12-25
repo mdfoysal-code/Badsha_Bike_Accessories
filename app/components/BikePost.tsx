@@ -6,6 +6,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { MotorcycleWithMedia } from "@/lib/db";
 import ImageLightbox from "./ImageLightbox";
+import PinchZoomImage from "./PinchZoomImage";
 
 const BRAND_COLORS: Record<string, string> = {
   yamaha: "#0033a0",
@@ -273,7 +274,7 @@ export default function BikePost({
                         className="h-full w-full object-cover"
                       />
                     ) : (
-                      <img
+                      <PinchZoomImage
                         src={item.media_url}
                         alt={`${bike.brand} ${bike.model_name} photo ${idx + 1}`}
                         loading="lazy"

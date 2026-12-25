@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import type { MotorcycleWithMedia } from "@/lib/db";
 import { formatPrice, isLogoImage, parseSpecifications } from "./BikePost";
 import ImageLightbox from "./ImageLightbox";
+import PinchZoomImage from "./PinchZoomImage";
 
 export const MAP_URL = "https://share.google/gTP5R3fyJWhvMEJkQ";
 export const FACEBOOK_URL =
@@ -243,7 +244,7 @@ export function BikeDetailsModal({
                           className="h-full w-full object-contain"
                         />
                       ) : (
-                        <img
+                        <PinchZoomImage
                           src={item.media_url}
                           alt={`${bike.model_name} ${idx + 1}`}
                           onClick={() => setLightboxIndex(idx)}
