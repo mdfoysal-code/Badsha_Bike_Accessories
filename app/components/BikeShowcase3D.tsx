@@ -11,7 +11,7 @@ import {
   type TouchEvent as ReactTouchEvent,
 } from "react";
 import type { MotorcycleWithMedia } from "@/lib/db";
-import { formatPrice, isLogoImage, parseSpecifications } from "./BikePost";
+import { formatPrice, isLogoImage } from "./BikePost";
 import { BrandLogoBadge } from "./BikeModals";
 import ImageLightbox from "./ImageLightbox";
 
@@ -77,11 +77,6 @@ export default function BikeShowcase3D({
     [activeBike?.brand]
   );
 
-  const extraSpecs = useMemo(() => {
-    if (!activeBike) return [];
-    return parseSpecifications(activeBike.specifications).slice(0, 2);
-  }, [activeBike]);
-
   const goPrev = useCallback(() => {
     if (count <= 1) return;
     setActiveIndex((prev) => (prev - 1 + count) % count);
@@ -122,12 +117,10 @@ export default function BikeShowcase3D({
 
   if (!activeBike) return null;
 
-  const isAvailable = activeBike.status === "Available";
   const t = isBangla
     ? {
         available: "উপলব্ধ",
         outOfStock: "স্টকে নেই",
-        engine: "ইঞ্জিন",
         details: "বিস্তারিত",
         prev: "আগের বাইক",
         next: "পরের বাইক",
@@ -135,7 +128,6 @@ export default function BikeShowcase3D({
     : {
         available: "Available",
         outOfStock: "Not in Stock",
-        engine: "Engine",
         details: "Details",
         prev: "Previous bike",
         next: "Next bike",
@@ -259,10 +251,10 @@ export default function BikeShowcase3D({
                   {isCenter && (
                     <div className="pointer-events-none absolute inset-x-2.5 top-2.5 flex items-center justify-between gap-2">
                       <span
-                        className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide backdrop-blur-md ${
+                        className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white shadow backdrop-blur-md ${
                           bike.status === "Available"
-                            ? "bg-emerald-500/25 text-emerald-200 ring-1 ring-emerald-400/50"
-                            : "bg-rose-500/25 text-rose-200 ring-1 ring-rose-400/50"
+                            ? "bg-emerald-600/85"
+                            : "bg-rose-600/85"
                         }`}
                       >
                         {bike.status === "Available"
@@ -315,27 +307,31 @@ export default function BikeShowcase3D({
           )}
         </div>
 
-        {/* Glassmorphism Active Bike Spec Callout Panel */}
+        {/* Glassmorphism Active Bike Panel: Brand/Model + Price (left) & Details (right) */}
         <div
           key={activeBike.id}
           className="relative z-30 mx-auto mt-3 max-w-2xl rounded-2xl border border-white/15 bg-white/[0.06] p-3.5 shadow-[0_12px_40px_rgba(0,0,0,0.45)] backdrop-blur-xl sm:p-4"
         >
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex min-w-0 items-center gap-3">
-              <BrandLogoBadge
-                brand={activeBike.brand}
-                logoUrl={activeBike.brand_logo}
-                size="h-11 w-11"
-              />
-              <div className="min-w-0 leading-tight">
-                <p className="truncate text-base font-extrabold text-white sm:text-lg">
-                  {activeBike.model_name}
-                </p>
-                <p className="truncate text-xs font-medium text-white/65">
-                  {activeBike.brand}
-                </p>
-              </div>
+          <div className="flex min-w-0 items-center gap-3">
+            <BrandLogoBadge
+              brand={activeBike.brand}
+              logoUrl={activeBike.brand_logo}
+              size="h-11 w-11"
+            />
+            <div className="min-w-0 leading-tight">
+              <p className="truncate text-base font-extrabold text-white sm:text-lg">
+                {activeBike.model_name}
+              </p>
+              <p className="truncate text-xs font-medium text-white/65">
+                {activeBike.brand}
+              </p>
             </div>
+          </div>
+
+          <div className="mt-3 flex items-center justify-between gap-3">
+            <span className="text-lg font-extrabold tracking-tight text-[#4db5ff] sm:text-xl">
+              {formatPrice(activeBike.price)}
+            </span>
 
             <button
               type="button"
@@ -344,35 +340,6 @@ export default function BikeShowcase3D({
             >
               {t.details}
             </button>
-          </div>
-
-          {/* Telemetry / Spec Pills */}
-          <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
-            <span className="rounded-lg border border-white/15 bg-black/45 px-2.5 py-1 font-bold text-[#4db5ff]">
-              {formatPrice(activeBike.price)}
-            </span>
-            <span
-              className={`rounded-lg border px-2.5 py-1 font-bold ${
-                isAvailable
-                  ? "border-emerald-400/30 bg-emerald-500/15 text-emerald-300"
-                  : "border-rose-400/30 bg-rose-500/15 text-rose-300"
-              }`}
-            >
-              {isAvailable ? t.available : t.outOfStock}
-            </span>
-            {activeBike.engine_capacity !== null && (
-              <span className="rounded-lg border border-white/15 bg-black/45 px-2.5 py-1 font-semibold text-white/90">
-                {t.engine}: {activeBike.engine_capacity} cc
-              </span>
-            )}
-            {extraSpecs.map((spec) => (
-              <span
-                key={spec.key}
-                className="rounded-lg border border-white/15 bg-black/45 px-2.5 py-1 font-medium text-white/80"
-              >
-                {spec.key}: {spec.value}
-              </span>
-            ))}
           </div>
         </div>
 
