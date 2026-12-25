@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Grand_Hotel, Hind_Siliguri, Inter } from "next/font/google";
 import "./globals.css";
 
@@ -22,6 +22,13 @@ const hindSiliguri = Hind_Siliguri({
 export const metadata: Metadata = {
   title: "Badsha Bike Accessories",
   description: "Badsha Bike Accessories",
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 1,
+  userScalable: false,
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
