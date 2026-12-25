@@ -121,9 +121,6 @@ export default function BikePost({
 }) {
   const scrollerRef = useRef<HTMLDivElement | null>(null);
   const [activeSlide, setActiveSlide] = useState(0);
-  const [liked, setLiked] = useState(false);
-  const [saved, setSaved] = useState(false);
-  const [copied, setCopied] = useState(false);
   const [showDetails, setShowDetails] = useState(false);
 
   const media = bike.media;
@@ -161,7 +158,6 @@ export default function BikePost({
         detailsTitle: "বিস্তারিত তথ্য",
         posted: "পোস্ট করা হয়েছে",
         close: "বন্ধ করুন",
-        copied: "কপি হয়েছে",
         media: "ছবি ও ভিডিও",
       }
     : {
@@ -177,7 +173,6 @@ export default function BikePost({
         detailsTitle: "Full Details",
         posted: "Posted",
         close: "Close",
-        copied: "Copied",
         media: "Photos & Videos",
       };
 
@@ -196,17 +191,6 @@ export default function BikePost({
     const clamped = Math.max(0, Math.min(index, media.length - 1));
     el.scrollTo({ left: clamped * el.clientWidth, behavior: "smooth" });
     setActiveSlide(clamped);
-  }
-
-  function handleShare() {
-    const shareText = `${bike.brand} ${bike.model_name} - ${price} (${
-      isAvailable ? "Available" : "Not in Stock"
-    }) | Badsha Bike Accessories, Cox's Bazar`;
-    if (typeof navigator !== "undefined" && navigator.clipboard) {
-      navigator.clipboard.writeText(shareText).catch(() => {});
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1800);
-    }
   }
 
   const detailRows: Array<{ key: string; value: string; accent?: string }> = [
@@ -360,104 +344,58 @@ export default function BikePost({
           )}
         </div>
 
-        {/* Action row */}
-        <div className="relative flex items-center justify-between px-3.5 pt-3 pb-2">
-          <div className="flex items-center gap-4">
-            <button
-              type="button"
-              onClick={() => setLiked((prev) => !prev)}
-              aria-label="Like post"
-              className="cursor-pointer transition active:scale-90"
-            >
-              <svg
-                className={`h-6 w-6 ${liked ? "fill-[#ff3040] text-[#ff3040]" : "fill-none"}`}
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                strokeWidth={2}
-              >
-                <path strokeLinecap="round" strokeLinejoin="round" d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z" />
-              </svg>
-            </button>
-
-            <button
-              type="button"
-              onClick={handleShare}
-              aria-label="Share bike details"
-              className="flex cursor-pointer items-center gap-1.5 transition active:scale-90"
-            >
-              <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z" />
-              </svg>
-              {copied && (
-                <span className="text-xs font-semibold text-[#0095f6]">{labels.copied}</span>
-              )}
-            </button>
+        {/* Slide indicator dots */}
+        {media.length > 1 && (
+          <div className="flex items-center justify-center gap-1 px-3.5 pt-2.5">
+            {media.slice(0, 12).map((_, idx) => (
+              <span
+                key={idx}
+                className={`h-1.5 w-1.5 rounded-full transition-all ${
+                  idx === activeSlide
+                    ? "bg-[#0095f6]"
+                    : isDark
+                      ? "bg-white/30"
+                      : "bg-black/20"
+                }`}
+              />
+            ))}
           </div>
+        )}
 
-          {media.length > 1 && (
-            <div className="pointer-events-none absolute left-1/2 flex -translate-x-1/2 items-center gap-1">
-              {media.slice(0, 12).map((_, idx) => (
-                <span
-                  key={idx}
-                  className={`h-1.5 w-1.5 rounded-full transition-all ${
-                    idx === activeSlide
-                      ? "bg-[#0095f6]"
-                      : isDark
-                        ? "bg-white/30"
-                        : "bg-black/20"
-                  }`}
-                />
-              ))}
-            </div>
-          )}
+        {/* Short caption + Details button */}
+        <div
+          className={`flex items-end justify-between gap-2 px-3.5 pb-4 text-sm leading-relaxed ${
+            media.length > 1 ? "pt-2" : "pt-3"
+          }`}
+        >
+          <div className="flex flex-col gap-1">
+            <p>
+              <span className={`font-semibold ${muted}`}>{labels.status} : </span>
+              <span className={`font-bold ${isAvailable ? "text-emerald-500" : "text-rose-500"}`}>
+                {isAvailable ? labels.available : labels.outOfStock}
+              </span>
+            </p>
+            <p>
+              <span className={`font-semibold ${muted}`}>{labels.brand} : </span>
+              <span className="font-semibold">{bike.brand}</span>
+            </p>
+            {bike.engine_capacity !== null && (
+              <p>
+                <span className={`font-semibold ${muted}`}>{labels.engine} : </span>
+                <span>{bike.engine_capacity} cc</span>
+              </p>
+            )}
+          </div>
 
           <button
             type="button"
-            onClick={() => setSaved((prev) => !prev)}
-            aria-label="Save post"
-            className="cursor-pointer transition active:scale-90"
+            onClick={() =>
+              onOpenDetails ? onOpenDetails(bike) : setShowDetails(true)
+            }
+            className="shrink-0 cursor-pointer rounded-lg bg-[#0095f6] px-4 py-1.5 text-sm font-semibold text-white transition hover:bg-[#1877f2]"
           >
-            <svg
-              className={`h-6 w-6 ${saved ? "fill-current" : "fill-none"}`}
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              strokeWidth={2}
-            >
-              <path strokeLinecap="round" strokeLinejoin="round" d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z" />
-            </svg>
+            {labels.details}
           </button>
-        </div>
-
-        {/* Short caption + Details button */}
-        <div className="flex flex-1 flex-col gap-1 px-3.5 pb-4 text-sm leading-relaxed">
-          <p>
-            <span className={`font-semibold ${muted}`}>{labels.status} : </span>
-            <span className={`font-bold ${isAvailable ? "text-emerald-500" : "text-rose-500"}`}>
-              {isAvailable ? labels.available : labels.outOfStock}
-            </span>
-          </p>
-          <p>
-            <span className={`font-semibold ${muted}`}>{labels.brand} : </span>
-            <span className="font-semibold">{bike.brand}</span>
-          </p>
-          {bike.engine_capacity !== null && (
-            <p>
-              <span className={`font-semibold ${muted}`}>{labels.engine} : </span>
-              <span>{bike.engine_capacity} cc</span>
-            </p>
-          )}
-
-          <div className="mt-auto flex items-center justify-end pt-3">
-            <button
-              type="button"
-              onClick={() =>
-                onOpenDetails ? onOpenDetails(bike) : setShowDetails(true)
-              }
-              className="cursor-pointer rounded-lg bg-[#0095f6] px-4 py-1.5 text-sm font-semibold text-white transition hover:bg-[#1877f2]"
-            >
-              {labels.details}
-            </button>
-          </div>
         </div>
       </article>
 

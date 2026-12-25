@@ -14,6 +14,7 @@ import {
   FACEBOOK_URL,
   GMAIL_ADDRESS,
   INSTAGRAM_URL,
+  MAP_URL,
   PHONE_NUMBER,
   WHATSAPP_URL,
 } from "./components/BikeModals";
@@ -240,7 +241,7 @@ export default function Home() {
             >
               <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-tr from-[#feda75] via-[#d62976] to-[#4f5bd5] p-[2px] sm:h-11 sm:w-11">
                 <img
-                  src="/logo.jpg"
+                  src="/logo.png"
                   alt="Badsha Bike Accessories Logo"
                   className="h-full w-full rounded-full bg-black object-cover"
                 />
@@ -418,6 +419,14 @@ export default function Home() {
             >
               Phone
             </a>
+            <a
+              href={MAP_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={pillClass}
+            >
+              {isBangla ? "ম্যাপ" : "Map"}
+            </a>
           </nav>
         </div>
       </header>
@@ -590,8 +599,8 @@ export default function Home() {
                     <span className="text-sm font-semibold text-white/90">
                       {t.allBike} ({bikes.length})
                     </span>
-                    <span className="rounded-full bg-[#0095f6] px-3.5 py-1 text-xs font-bold text-white">
-                      {t.secondHand} →
+                    <span className="text-lg font-bold text-white sm:text-xl">
+                      Click here
                     </span>
                   </div>
                 </div>
@@ -639,7 +648,7 @@ export default function Home() {
             {/* Random Available bikes section (PDF Page 1) */}
             <section aria-label="Random available bikes">
               <h2
-                className={`mb-4 inline-block rounded-lg border px-4 py-1.5 text-lg font-extrabold underline decoration-[#0095f6] decoration-2 underline-offset-4 backdrop-blur-xl sm:text-xl ${
+                className={`mb-4 inline-block rounded-lg border px-4 py-1.5 text-xl font-extrabold backdrop-blur-xl sm:text-2xl ${
                   isDark
                     ? "border-[#262626] bg-black/75 text-white"
                     : "border-[#dbdbdb] bg-white/85 text-black"
