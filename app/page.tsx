@@ -767,9 +767,9 @@ export default function Home() {
                 <img
                   src="/categories/electric.jpg"
                   alt="Electric bike"
-                  className="absolute inset-0 h-full w-full object-contain p-2 transition-transform duration-500 group-hover:scale-105"
+                  className="absolute inset-0 h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent" />
                 <div className="absolute inset-0 flex items-end p-4 sm:p-5">
                   <span className="text-lg font-extrabold text-white drop-shadow sm:text-2xl">
                     {t.electricBike}
