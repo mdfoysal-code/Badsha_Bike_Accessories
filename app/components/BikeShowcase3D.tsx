@@ -138,7 +138,7 @@ export default function BikeShowcase3D({
       <div className="relative overflow-x-clip py-4 text-white sm:py-6">
         {/* Dynamic radial ambient glow matching active bike brand (no box, blends onto beach) */}
         <div
-          className="pointer-events-none absolute left-1/2 top-[38%] h-[420px] w-[420px] -translate-x-1/2 -translate-y-1/2 rounded-full transition-all duration-700 ease-out sm:h-[520px] sm:w-[620px]"
+          className="pointer-events-none absolute left-1/2 top-[38%] h-[460px] w-[460px] -translate-x-1/2 -translate-y-1/2 rounded-full transition-all duration-700 ease-out sm:h-[600px] sm:w-[700px]"
           style={{
             background: `radial-gradient(circle at center, ${glow.primary} 0%, ${glow.secondary} 36%, transparent 72%)`,
           }}
@@ -151,12 +151,12 @@ export default function BikeShowcase3D({
           onTouchEnd={handleTouchEnd}
           onMouseMove={handleMouseMove}
           onMouseLeave={handleMouseLeave}
-          className="relative mx-auto flex h-[310px] w-full max-w-5xl items-center justify-center sm:h-[380px] md:h-[420px]"
-          style={{ perspective: "1250px" }}
+          className="relative mx-auto flex h-[350px] w-full max-w-6xl items-center justify-center sm:h-[440px] md:h-[500px]"
+          style={{ perspective: "1350px" }}
         >
           {/* Illuminated Central Pedestal Ring */}
           <div
-            className="pointer-events-none absolute bottom-3 left-1/2 h-14 w-[240px] -translate-x-1/2 rounded-[100%] border border-white/25 transition-all duration-700 sm:h-16 sm:w-[320px] md:w-[360px]"
+            className="pointer-events-none absolute bottom-3 left-1/2 h-14 w-[270px] -translate-x-1/2 rounded-[100%] border border-white/25 transition-all duration-700 sm:h-16 sm:w-[360px] md:w-[430px]"
             style={{
               background: `radial-gradient(ellipse at center, ${glow.primary} 0%, rgba(255,255,255,0.06) 55%, transparent 78%)`,
               boxShadow: `0 0 40px ${glow.primary}, inset 0 0 22px rgba(255,255,255,0.16)`,
@@ -181,7 +181,7 @@ export default function BikeShowcase3D({
               const tx =
                 offset === 0
                   ? 0
-                  : offset * (abs === 1 ? 62 : 108);
+                  : offset * (abs === 1 ? 66 : 114);
               const tz = isCenter ? 60 : abs === 1 ? -80 : -190;
               const ry = isCenter ? tilt.ry : offset > 0 ? -28 : 28;
               const rx = isCenter ? tilt.rx : 0;
@@ -202,7 +202,7 @@ export default function BikeShowcase3D({
                     }
                   }}
                   aria-label={`${bike.brand} ${bike.model_name}`}
-                  className={`group absolute left-1/2 top-[46%] h-[235px] w-[215px] cursor-pointer overflow-hidden rounded-2xl border bg-[#0b0f13] text-left transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] sm:h-[290px] sm:w-[265px] md:h-[320px] md:w-[295px] ${
+                  className={`group absolute left-1/2 top-[46%] h-[270px] w-[245px] cursor-pointer overflow-hidden rounded-2xl border bg-[#0b0f13] text-left transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] sm:h-[345px] sm:w-[315px] md:h-[400px] md:w-[365px] ${
                     isCenter
                       ? "border-white/40 shadow-[0_24px_65px_rgba(0,0,0,0.8)]"
                       : "border-white/15 shadow-[0_14px_35px_rgba(0,0,0,0.6)] hover:border-white/30"
