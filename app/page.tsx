@@ -392,7 +392,7 @@ export default function Home() {
               className="flex min-w-0 cursor-pointer items-center gap-2.5 text-left"
             >
               <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-tr from-[#feda75] via-[#d62976] to-[#4f5bd5] p-[2px] sm:h-11 sm:w-11">
-                <span className="flex h-full w-full items-center justify-center overflow-hidden rounded-full bg-[#f5e7d5]">
+                <span className="flex h-full w-full items-center justify-center overflow-hidden rounded-full bg-black">
                   <img
                     src="/logo-badsha.jpg"
                     alt="Badsha Bike Accessories Logo"
