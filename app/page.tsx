@@ -350,8 +350,8 @@ export default function Home() {
       {/* Clear Sea Beach Background (no blur) */}
       <div className="pointer-events-none fixed inset-0 -z-10">
         <Image
-          src="/beach-bg.jpg"
-          alt="Sea beach background"
+          src="/road-bg.jpg"
+          alt="Dark road background"
           fill
           priority
           sizes="100vw"
