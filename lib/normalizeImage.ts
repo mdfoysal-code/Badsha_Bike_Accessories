@@ -10,8 +10,8 @@ interface PresetConfig {
 const PRESETS: Record<ImagePreset, PresetConfig> = {
   // 1:1 square for bike cards & 3D showcase (lean HD WebP)
   bike: { width: 960, height: 960, focalY: 0.5 },
-  // Portrait editorial book page (slightly top-biased so faces are never cropped out)
-  "happy-customer": { width: 800, height: 1000, focalY: 0.32 },
+  // 1:1 square Polaroid window (slightly top-biased so faces are never cropped out)
+  "happy-customer": { width: 900, height: 900, focalY: 0.32 },
   // Lay-flat half-spread album page
   "empire-history": { width: 900, height: 1050, focalY: 0.4 },
 };

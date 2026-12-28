@@ -1,8 +1,12 @@
 "use client";
 
-/* eslint-disable @next/next/no-img-element */
-
-import { useCallback, useEffect, useRef, useState, type TouchEvent as ReactTouchEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type PointerEvent as ReactPointerEvent,
+} from "react";
 import ImageLightbox from "./ImageLightbox";
 import SmartImage from "./SmartImage";
 
@@ -14,130 +18,33 @@ export interface HappyCustomerItem {
   photo_url: string;
 }
 
-type PageData =
-  | { kind: "customer"; item: HappyCustomerItem; pageNum: number }
-  | { kind: "cover"; pageNum: number };
-
-function formatPageNum(n: number): string {
-  return String(n).padStart(2, "0");
-}
-
-function BookPageContent({
-  page,
-  side,
-  isBangla,
-  onZoom,
-}: {
-  page: PageData;
-  side: "left" | "right";
-  isBangla: boolean;
-  onZoom?: (item: HappyCustomerItem) => void;
-}) {
-  const isLeft = side === "left";
-
+/** Serrated coral/peach washi tape matching the reference Polaroid frame */
+function WashiTape({ mirrored }: { mirrored: boolean }) {
   return (
     <div
-      className={`relative flex h-full w-full flex-col justify-between overflow-hidden bg-[#f8f7f3] text-[#1c1c1c] select-none ${
-        isLeft
-          ? "rounded-l-[4px] pl-4 pr-3 pt-4 pb-3 sm:pl-7 sm:pr-5 sm:pt-7 sm:pb-5"
-          : "rounded-r-[4px] pl-3 pr-4 pt-4 pb-3 sm:pl-5 sm:pr-7 sm:pt-7 sm:pb-5"
+      aria-hidden="true"
+      className={`pointer-events-none absolute -top-3.5 z-20 h-7 w-24 sm:-top-4 sm:h-8 sm:w-28 ${
+        mirrored
+          ? "-right-3 rotate-[24deg]"
+          : "-left-3 -rotate-[24deg]"
       }`}
     >
-      {/* Realistic center-spine crease gradient */}
-      <div
-        aria-hidden="true"
-        className={`pointer-events-none absolute inset-y-0 z-10 w-8 sm:w-12 ${
-          isLeft
-            ? "right-0 bg-gradient-to-l from-black/[0.14] via-black/[0.04] to-transparent"
-            : "left-0 bg-gradient-to-r from-black/[0.12] via-black/[0.03] to-transparent"
-        }`}
-      />
-
-      {/* Main Photo / Cover */}
-      {page.kind === "customer" ? (
-        <div className="relative min-h-0 flex-1 overflow-hidden bg-[#eae7df] shadow-[inset_0_0_0_1px_rgba(0,0,0,0.06)]">
-          <SmartImage
-            src={page.item.photo_url}
-            alt={page.item.customer_name}
-            sizes="(max-width: 768px) 46vw, 420px"
-            className="object-cover object-center transition-transform duration-500"
-          />
-          {onZoom && (
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                onZoom(page.item);
-              }}
-              aria-label="Zoom photo"
-              className="absolute right-2 top-2 z-20 flex h-7 w-7 cursor-pointer items-center justify-center rounded-full bg-black/50 text-white opacity-80 backdrop-blur-sm transition hover:scale-105 hover:bg-black/75 hover:opacity-100"
-            >
-              <svg
-                className="h-3.5 w-3.5"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                strokeWidth={2.2}
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M21 21l-4.35-4.35M11 18a7 7 0 100-14 7 7 0 000 14zm0-10v6m-3-3h6"
-                />
-              </svg>
-            </button>
-          )}
-        </div>
-      ) : (
-        <div className="flex flex-1 flex-col items-center justify-center border border-black/10 bg-[#f1efe9] px-4 text-center">
-          <img
-            src="/logo-badsha.png"
-            alt="Badsha Bike Accessories"
-            className="mb-3 h-14 w-14 rounded-full bg-black object-contain p-1.5 shadow-md sm:h-16 sm:w-16"
-          />
-          <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-[#1a1a1a] sm:text-sm">
-            Badsha Bike Accessories
-          </p>
-          <p className="mt-1.5 max-w-[180px] text-[11px] leading-relaxed text-neutral-500">
-            {isBangla
-              ? "আমাদের সন্তুষ্ট রাইডারদের স্মৃতি অ্যালবাম"
-              : "Our Happy Riders & Delivery Memories"}
-          </p>
-        </div>
-      )}
-
-      {/* Editorial Footer: Page Number (outer) + Customer Name / Bike Model (inner) */}
-      <div
-        className={`mt-2.5 flex items-baseline justify-between gap-2 pt-1 text-[10px] tracking-[0.14em] text-neutral-500 sm:mt-3.5 sm:text-xs ${
-          isLeft ? "flex-row" : "flex-row-reverse"
-        }`}
+      <svg
+        viewBox="0 0 120 34"
+        className="h-full w-full drop-shadow-[0_2px_4px_rgba(0,0,0,0.22)]"
+        preserveAspectRatio="none"
       >
-        <span className="shrink-0 font-mono text-[10px] text-neutral-400 sm:text-[11px]">
-          {formatPageNum(page.pageNum)}
-        </span>
-        <div
-          className={`min-w-0 truncate uppercase ${
-            isLeft ? "text-right" : "text-left"
-          }`}
-        >
-          {page.kind === "customer" ? (
-            <>
-              <span className="font-semibold text-neutral-700">
-                {page.item.customer_name}
-              </span>
-              {page.item.bike_model && (
-                <span className="ml-1.5 hidden text-[10px] text-neutral-400 sm:inline">
-                  · {page.item.bike_model}
-                </span>
-              )}
-            </>
-          ) : (
-            <span className="font-semibold text-neutral-600">
-              {isBangla ? "হ্যাপি কাস্টমার" : "HAPPY RIDERS"}
-            </span>
-          )}
-        </div>
-      </div>
+        <path
+          d="M4,1 L116,1 L119,5 L116,9 L119,13 L116,17 L119,21 L116,25 L119,29 L116,33 L4,33 L1,29 L4,25 L1,21 L4,17 L1,13 L4,9 L1,5 Z"
+          fill="#f17b5f"
+          fillOpacity="0.88"
+        />
+        <path
+          d="M6,5 L114,5 L114,10 L6,10 Z"
+          fill="#ffffff"
+          fillOpacity="0.14"
+        />
+      </svg>
     </div>
   );
 }
@@ -151,298 +58,313 @@ export default function HappyCustomersBook({
   isDark: boolean;
   isBangla: boolean;
 }) {
-  // Build an even list of pages (each spread shows 2 pages side by side)
-  const pages: PageData[] = [];
-  if (customers.length === 0) {
-    pages.push({ kind: "cover", pageNum: 1 }, { kind: "cover", pageNum: 2 });
-  } else {
-    customers.forEach((item, idx) => {
-      pages.push({ kind: "customer", item, pageNum: idx + 1 });
-    });
-    if (pages.length % 2 !== 0) {
-      pages.push({ kind: "cover", pageNum: pages.length + 1 });
-    }
-  }
+  const count = customers.length;
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [exitingIndex, setExitingIndex] = useState<number | null>(null);
+  const [exitDir, setExitDir] = useState<"left" | "right">("right");
+  const [isHolding, setIsHolding] = useState(false);
+  const [zoomIndex, setZoomIndex] = useState<number | null>(null);
 
-  const totalSpreads = Math.max(1, Math.ceil(pages.length / 2));
-  const [spread, setSpread] = useState(0);
-  const [flipState, setFlipState] = useState<{
-    dir: "next" | "prev";
-    fromSpread: number;
-    toSpread: number;
-    active: boolean;
-  } | null>(null);
-  const [zoomItem, setZoomItem] = useState<HappyCustomerItem | null>(null);
-  const touchStartXRef = useRef<number | null>(null);
-  const flipTimerRef = useRef<number | null>(null);
-
-  const safeSpread = Math.min(spread, totalSpreads - 1);
-
-  // Preload adjacent spread photos in the background so page flips are instant
-  useEffect(() => {
-    const adjacentIndices = [
-      (safeSpread + 1) * 2,
-      (safeSpread + 1) * 2 + 1,
-      (safeSpread - 1) * 2,
-      (safeSpread - 1) * 2 + 1,
-    ];
-    for (const idx of adjacentIndices) {
-      const p = pages[idx];
-      if (p?.kind === "customer" && p.item.photo_url) {
-        const preloader = new window.Image();
-        preloader.src = p.item.photo_url;
-      }
-    }
-  }, [safeSpread, customers.length]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  const triggerFlip = useCallback(
-    (dir: "next" | "prev") => {
-      if (flipState) return;
-      const target =
-        dir === "next" ? safeSpread + 1 : safeSpread - 1;
-      if (target < 0 || target >= totalSpreads) return;
-
-      setFlipState({
-        dir,
-        fromSpread: safeSpread,
-        toSpread: target,
-        active: false,
-      });
-
-      // Trigger CSS 3D rotation on next frame
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          setFlipState((prev) => (prev ? { ...prev, active: true } : null));
-        });
-      });
-
-      if (flipTimerRef.current) window.clearTimeout(flipTimerRef.current);
-      flipTimerRef.current = window.setTimeout(() => {
-        setSpread(target);
-        setFlipState(null);
-      }, 650);
-    },
-    [flipState, safeSpread, totalSpreads]
+  const exitTimerRef = useRef<number | null>(null);
+  const pointerDownRef = useRef<{ x: number; y: number; time: number } | null>(
+    null
   );
 
-  function handleTouchStart(e: ReactTouchEvent<HTMLDivElement>) {
-    if (e.touches.length !== 1) return;
-    touchStartXRef.current = e.touches[0].clientX;
+  const safeActive = count > 0 ? ((activeIndex % count) + count) % count : 0;
+  const isPaused = isHolding || zoomIndex !== null;
+
+  const advance = useCallback(
+    (step: 1 | -1 = 1) => {
+      if (count <= 1 || exitingIndex !== null) return;
+      const current = ((activeIndex % count) + count) % count;
+      const isMirrored = current % 2 === 1;
+      // Even (right-tilted) peels to the right; mirrored odd (left-tilted) peels to the left
+      setExitDir(step === 1 ? (isMirrored ? "left" : "right") : isMirrored ? "right" : "left");
+      setExitingIndex(current);
+
+      if (exitTimerRef.current) window.clearTimeout(exitTimerRef.current);
+      exitTimerRef.current = window.setTimeout(() => {
+        setActiveIndex((prev) => (prev + step + count) % count);
+        setExitingIndex(null);
+      }, 520);
+    },
+    [activeIndex, count, exitingIndex]
+  );
+
+  // Auto-scroll every 2 seconds (paused immediately while user holds or zooms)
+  useEffect(() => {
+    if (count <= 1 || isPaused || exitingIndex !== null) return;
+    const timer = window.setInterval(() => {
+      advance(1);
+    }, 2000);
+    return () => window.clearInterval(timer);
+  }, [advance, count, exitingIndex, isPaused]);
+
+  // Preload next 2 photos in background so transitions are instant
+  useEffect(() => {
+    if (count <= 1) return;
+    for (const offset of [1, 2]) {
+      const item = customers[(safeActive + offset) % count];
+      if (item?.photo_url) {
+        const img = new window.Image();
+        img.src = item.photo_url;
+      }
+    }
+  }, [count, customers, safeActive]);
+
+  useEffect(() => {
+    return () => {
+      if (exitTimerRef.current) window.clearTimeout(exitTimerRef.current);
+    };
+  }, []);
+
+  function handlePointerDown(e: ReactPointerEvent<HTMLDivElement>) {
+    setIsHolding(true);
+    pointerDownRef.current = {
+      x: e.clientX,
+      y: e.clientY,
+      time: Date.now(),
+    };
   }
 
-  function handleTouchEnd(e: ReactTouchEvent<HTMLDivElement>) {
-    if (touchStartXRef.current === null || e.changedTouches.length === 0) return;
-    const dx = e.changedTouches[0].clientX - touchStartXRef.current;
-    touchStartXRef.current = null;
-    if (dx < -45) triggerFlip("next");
-    else if (dx > 45) triggerFlip("prev");
+  function handlePointerUp(e: ReactPointerEvent<HTMLDivElement>) {
+    setIsHolding(false);
+    const start = pointerDownRef.current;
+    pointerDownRef.current = null;
+    if (!start) return;
+
+    const dx = e.clientX - start.x;
+    const dy = e.clientY - start.y;
+    const dt = Date.now() - start.time;
+
+    // Swipe horizontally -> manual next/prev
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) {
+      advance(dx < 0 ? 1 : -1);
+      return;
+    }
+
+    // Quick tap (< 260ms, tiny movement) -> open fullscreen zoom lightbox
+    if (dt < 260 && Math.hypot(dx, dy) < 12 && count > 0) {
+      setZoomIndex(safeActive);
+    }
   }
 
-  // Determine which static pages are visible underneath during a flip
-  const leftUnderIndex =
-    flipState && flipState.dir === "prev"
-      ? flipState.toSpread * 2
-      : safeSpread * 2;
-  const rightUnderIndex =
-    flipState && flipState.dir === "next"
-      ? flipState.toSpread * 2 + 1
-      : safeSpread * 2 + 1;
+  function handlePointerCancel() {
+    setIsHolding(false);
+    pointerDownRef.current = null;
+  }
 
-  const leftPage = pages[leftUnderIndex] ?? pages[0];
-  const rightPage = pages[rightUnderIndex] ?? pages[1] ?? pages[0];
-
-  // Flipping leaf front & back faces
-  const flipFrontPage = flipState
-    ? flipState.dir === "next"
-      ? pages[flipState.fromSpread * 2 + 1]
-      : pages[flipState.toSpread * 2 + 1]
-    : null;
-  const flipBackPage = flipState
-    ? flipState.dir === "next"
-      ? pages[flipState.toSpread * 2]
-      : pages[flipState.fromSpread * 2]
-    : null;
-
-  const canPrev = safeSpread > 0 && !flipState;
-  const canNext = safeSpread < totalSpreads - 1 && !flipState;
-
-  return (
-    <div className="mx-auto w-full max-w-4xl">
-      {/* Hardcover Open Book Container */}
-      <div
-        onTouchStart={handleTouchStart}
-        onTouchEnd={handleTouchEnd}
-        className="relative mx-auto w-full"
-        style={{ perspective: "2200px" }}
-      >
-        {/* Outer Dark Hardcover Binding */}
-        <div className="relative rounded-[14px] bg-[#16201c] p-[8px] shadow-[0_26px_65px_-14px_rgba(0,0,0,0.65),0_10px_24px_-8px_rgba(0,0,0,0.45)] ring-1 ring-white/10 sm:rounded-[18px] sm:p-[12px]">
-          {/* Subtle page thickness edge on left & right */}
-          <div className="relative grid aspect-[1.48/1] w-full grid-cols-2 rounded-[6px] bg-[#e9e6de] shadow-inner">
-            {/* Left Page (click to turn back) */}
-            <div
-              onClick={() => canPrev && triggerFlip("prev")}
-              className={`relative h-full min-h-0 w-full min-w-0 overflow-hidden ${
-                canPrev ? "cursor-pointer" : ""
-              }`}
-            >
-              <BookPageContent
-                page={leftPage}
-                side="left"
-                isBangla={isBangla}
-                onZoom={setZoomItem}
-              />
-            </div>
-
-            {/* Right Page (click to turn forward) */}
-            <div
-              onClick={() => canNext && triggerFlip("next")}
-              className={`relative h-full min-h-0 w-full min-w-0 overflow-hidden ${
-                canNext ? "cursor-pointer" : ""
-              }`}
-            >
-              <BookPageContent
-                page={rightPage}
-                side="right"
-                isBangla={isBangla}
-                onZoom={setZoomItem}
-              />
-            </div>
-
-            {/* Center Spine Seam */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-y-0 left-1/2 z-20 w-[2px] -translate-x-1/2 bg-black/20"
-            />
-
-            {/* 3D Turning Page Leaf */}
-            {flipState && flipFrontPage && flipBackPage && (
-              <div
-                className="pointer-events-none absolute inset-y-0 right-0 z-30 w-1/2 origin-left transition-transform duration-[640ms] ease-[cubic-bezier(0.45,0.05,0.25,1)]"
-                style={{
-                  transformStyle: "preserve-3d",
-                  transform:
-                    flipState.dir === "next"
-                      ? flipState.active
-                        ? "rotateY(-180deg)"
-                        : "rotateY(0deg)"
-                      : flipState.active
-                        ? "rotateY(0deg)"
-                        : "rotateY(-180deg)",
-                }}
-              >
-                {/* Front side (Right-hand page face) */}
-                <div
-                  className="absolute inset-0 shadow-[-10px_0_28px_rgba(0,0,0,0.28)]"
-                  style={{ backfaceVisibility: "hidden" }}
-                >
-                  <BookPageContent
-                    page={flipFrontPage}
-                    side="right"
-                    isBangla={isBangla}
-                  />
-                </div>
-
-                {/* Back side (Left-hand page face) */}
-                <div
-                  className="absolute inset-0 shadow-[10px_0_28px_rgba(0,0,0,0.28)]"
-                  style={{
-                    backfaceVisibility: "hidden",
-                    transform: "rotateY(180deg)",
-                  }}
-                >
-                  <BookPageContent
-                    page={flipBackPage}
-                    side="left"
-                    isBangla={isBangla}
-                  />
-                </div>
-              </div>
-            )}
+  // Empty state if no happy customer photos uploaded yet
+  if (count === 0) {
+    return (
+      <div className="mx-auto flex max-w-md flex-col items-center py-6">
+        <div className="relative w-[260px] rotate-[4deg] rounded-[4px] bg-white p-3 pb-11 text-center shadow-[0_18px_42px_-10px_rgba(0,0,0,0.45)] sm:w-[300px] sm:p-4 sm:pb-12">
+          <WashiTape mirrored={false} />
+          <div className="flex aspect-square w-full flex-col items-center justify-center bg-[#f3f1eb] p-6 text-neutral-600">
+            <p className="text-sm font-bold text-neutral-800">
+              {isBangla ? "সন্তুষ্ট কাস্টমাররা" : "Happy Customers"}
+            </p>
+            <p className="mt-1 text-xs text-neutral-500">
+              {isBangla
+                ? "শীঘ্রই কাস্টমারদের ছবি যুক্ত হবে"
+                : "Customer photos coming soon"}
+            </p>
           </div>
+          <p className="mt-3 text-xs font-bold tracking-wide text-neutral-700">
+            Badsha Bike Accessories
+          </p>
         </div>
       </div>
+    );
+  }
 
-      {/* Bottom Book Navigation Controls */}
-      <div className="mt-4 flex items-center justify-center gap-3">
-        <button
-          type="button"
-          onClick={() => triggerFlip("prev")}
-          disabled={!canPrev}
-          aria-label="Previous page"
-          className={`inline-flex cursor-pointer items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-bold backdrop-blur-md transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-35 sm:text-sm ${
-            isDark
-              ? "elev-btn-dark border-[#262626] bg-black/80 text-white hover:bg-[#262626]"
-              : "elev-btn-light border-[#dbdbdb] bg-white/90 text-black hover:bg-[#efefef]"
-          }`}
-        >
-          <svg
-            className="h-4 w-4"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-            strokeWidth={2.5}
+  // Build visible stack layers (top card + up to 3 cards stacked underneath in loop)
+  const visibleLayers = Math.min(count, 4);
+  const stackItems = Array.from({ length: visibleLayers }, (_, layer) => {
+    const idx = (safeActive + layer) % count;
+    return { item: customers[idx], idx, layer };
+  }).reverse(); // Render deepest first so layer 0 is on top
+
+  const lightboxMedia = customers.map((c) => ({
+    media_type: "image" as const,
+    media_url: c.photo_url,
+  }));
+
+  return (
+    <div className="mx-auto flex w-full max-w-xl flex-col items-center py-4 select-none">
+      {/* Stacked Mirrored Polaroid Stage */}
+      <div
+        onPointerDown={handlePointerDown}
+        onPointerUp={handlePointerUp}
+        onPointerLeave={handlePointerCancel}
+        onPointerCancel={handlePointerCancel}
+        className="relative flex h-[360px] w-full cursor-grab items-center justify-center touch-pan-y active:cursor-grabbing sm:h-[430px]"
+      >
+        {stackItems.map(({ item, idx, layer }) => {
+          const isTop = layer === 0;
+          const isMirrored = idx % 2 === 1;
+          const isExiting = isTop && exitingIndex === idx;
+
+          // Alternating mirrored tilts (right-tilted vs left-tilted)
+          const baseRotate = isMirrored ? -6 : 6;
+          const restingRotate = isTop
+            ? baseRotate
+            : baseRotate + (isMirrored ? -layer * 1.6 : layer * 1.6);
+          const restingScale = 1 - layer * 0.045;
+          const restingTranslateY = layer * 7;
+          const restingTranslateX = isTop
+            ? 0
+            : isMirrored
+              ? -layer * 6
+              : layer * 6;
+
+          const transform = isExiting
+            ? `translate3d(${exitDir === "right" ? "118%" : "-118%"}, -22px, 0) rotate(${exitDir === "right" ? 22 : -22}deg) scale(0.92)`
+            : `translate3d(${restingTranslateX}px, ${restingTranslateY}px, 0) rotate(${restingRotate}deg) scale(${restingScale})`;
+
+          const zIndex = 30 - layer * 5;
+          const opacity = isExiting ? 0 : Math.max(0.55, 1 - layer * 0.14);
+
+          return (
+            <div
+              key={`${item.id}-${layer}`}
+              style={{
+                transform,
+                opacity,
+                zIndex,
+                transition:
+                  "transform 520ms cubic-bezier(0.22, 1, 0.36, 1), opacity 460ms ease, box-shadow 300ms ease",
+              }}
+              className={`absolute w-[250px] rounded-[4px] bg-white p-3 pb-10 sm:w-[310px] sm:p-3.5 sm:pb-12 ${
+                isTop
+                  ? "shadow-[0_22px_50px_-10px_rgba(0,0,0,0.55),0_8px_20px_-6px_rgba(0,0,0,0.32)]"
+                  : "shadow-[0_14px_30px_-10px_rgba(0,0,0,0.42)]"
+              }`}
+            >
+              {/* Mirrored Washi Tape */}
+              <WashiTape mirrored={isMirrored} />
+
+              {/* Polaroid Photo Window */}
+              <div className="relative aspect-square w-full overflow-hidden bg-[#ebe8e0] shadow-[inset_0_0_0_1px_rgba(0,0,0,0.08)]">
+                <SmartImage
+                  src={item.photo_url}
+                  alt={item.customer_name}
+                  priority={isTop}
+                  sizes="(max-width: 640px) 260px, 320px"
+                  className="object-cover object-center"
+                />
+
+                {/* Subtle zoom button on top card */}
+                {isTop && (
+                  <button
+                    type="button"
+                    onPointerDown={(e) => e.stopPropagation()}
+                    onPointerUp={(e) => e.stopPropagation()}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setZoomIndex(idx);
+                    }}
+                    aria-label="Zoom customer photo"
+                    className="absolute right-2 top-2 z-20 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-sm transition hover:scale-105 hover:bg-black/80"
+                  >
+                    <svg
+                      className="h-4 w-4"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                      strokeWidth={2.2}
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        d="M21 21l-4.35-4.35M11 18a7 7 0 100-14 7 7 0 000 14zm0-10v6m-3-3h6"
+                      />
+                    </svg>
+                  </button>
+                )}
+              </div>
+
+              {/* Polaroid Bottom White Chin Caption */}
+              <div className="mt-2.5 flex items-baseline justify-between gap-2 px-0.5 text-[#1a1a1a]">
+                <p className="truncate text-sm font-extrabold tracking-tight sm:text-base">
+                  {item.customer_name}
+                </p>
+                {item.bike_model && (
+                  <p className="shrink-0 truncate text-[11px] font-semibold text-neutral-500">
+                    {item.bike_model}
+                  </p>
+                )}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Status & Quick Controls */}
+      <div className="mt-2 flex flex-wrap items-center justify-center gap-2.5">
+        {count > 1 && (
+          <button
+            type="button"
+            onClick={() => advance(-1)}
+            aria-label="Previous customer"
+            className={`inline-flex cursor-pointer items-center justify-center rounded-full border px-3 py-1.5 text-xs font-bold backdrop-blur-md transition ${
+              isDark
+                ? "elev-btn-dark border-[#262626] bg-black/80 text-white hover:bg-[#262626]"
+                : "elev-btn-light border-[#dbdbdb] bg-white/90 text-black hover:bg-[#efefef]"
+            }`}
           >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              d="M15 19l-7-7 7-7"
-            />
-          </svg>
-          {isBangla ? "আগের পাতা" : "Prev"}
-        </button>
+            ‹
+          </button>
+        )}
 
         <span
-          className={`rounded-full border px-3.5 py-1.5 font-mono text-xs font-bold backdrop-blur-md ${
+          className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1 text-xs font-semibold backdrop-blur-md ${
             isDark
               ? "elev-surface-dark border-[#262626] bg-black/75 text-white/85"
               : "elev-surface-light border-[#dbdbdb] bg-white/90 text-black/80"
           }`}
         >
-          {formatPageNum(safeSpread * 2 + 1)}–
-          {formatPageNum(Math.min(safeSpread * 2 + 2, pages.length))} /{" "}
-          {formatPageNum(pages.length)}
+          <span
+            className={`h-2 w-2 rounded-full ${
+              isPaused ? "bg-amber-400" : "animate-pulse bg-emerald-400"
+            }`}
+          />
+          {isHolding
+            ? isBangla
+              ? "ধরে রাখা হয়েছে (বিরতি)"
+              : "Paused · Holding"
+            : isBangla
+              ? `${safeActive + 1} / ${count} · জুম করতে ট্যাপ করুন`
+              : `${safeActive + 1} / ${count} · Hold to pause · Tap to zoom`}
         </span>
 
-        <button
-          type="button"
-          onClick={() => triggerFlip("next")}
-          disabled={!canNext}
-          aria-label="Next page"
-          className={`inline-flex cursor-pointer items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-bold backdrop-blur-md transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-35 sm:text-sm ${
-            isDark
-              ? "elev-btn-dark border-[#262626] bg-black/80 text-white hover:bg-[#262626]"
-              : "elev-btn-light border-[#dbdbdb] bg-white/90 text-black hover:bg-[#efefef]"
-          }`}
-        >
-          {isBangla ? "পরের পাতা" : "Next"}
-          <svg
-            className="h-4 w-4"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-            strokeWidth={2.5}
+        {count > 1 && (
+          <button
+            type="button"
+            onClick={() => advance(1)}
+            aria-label="Next customer"
+            className={`inline-flex cursor-pointer items-center justify-center rounded-full border px-3 py-1.5 text-xs font-bold backdrop-blur-md transition ${
+              isDark
+                ? "elev-btn-dark border-[#262626] bg-black/80 text-white hover:bg-[#262626]"
+                : "elev-btn-light border-[#dbdbdb] bg-white/90 text-black hover:bg-[#efefef]"
+            }`}
           >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              d="M9 5l7 7-7 7"
-            />
-          </svg>
-        </button>
+            ›
+          </button>
+        )}
       </div>
 
-      {/* Fullscreen Zoom Lightbox */}
-      {zoomItem && (
+      {/* Fullscreen Zoomable Lightbox (pauses auto-scroll while open) */}
+      {zoomIndex !== null && customers[zoomIndex] && (
         <ImageLightbox
-          media={[{ media_type: "image", media_url: zoomItem.photo_url }]}
-          initialIndex={0}
+          media={lightboxMedia}
+          initialIndex={zoomIndex}
           title={
-            zoomItem.bike_model
-              ? `${zoomItem.customer_name} — ${zoomItem.bike_model}`
-              : zoomItem.customer_name
+            customers[zoomIndex].bike_model
+              ? `${customers[zoomIndex].customer_name} — ${customers[zoomIndex].bike_model}`
+              : customers[zoomIndex].customer_name
           }
-          onClose={() => setZoomItem(null)}
+          onClose={() => setZoomIndex(null)}
         />
       )}
     </div>
