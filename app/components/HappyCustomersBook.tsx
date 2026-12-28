@@ -198,7 +198,7 @@ export default function HappyCustomersBook({
         onPointerUp={handlePointerUp}
         onPointerLeave={handlePointerCancel}
         onPointerCancel={handlePointerCancel}
-        className="relative flex h-[430px] w-full cursor-grab items-center justify-center touch-pan-y active:cursor-grabbing sm:h-[530px] md:h-[580px]"
+        className="relative flex h-[430px] w-full cursor-grab items-center justify-center overflow-x-clip touch-pan-y active:cursor-grabbing sm:h-[530px] md:h-[580px]"
       >
         {stackItems.map(({ item, idx, layer }) => {
           const isTop = layer === 0;
@@ -219,21 +219,23 @@ export default function HappyCustomersBook({
               : layer * 6;
 
           const transform = isExiting
-            ? `translate3d(${exitDir === "right" ? "118%" : "-118%"}, -22px, 0) rotate(${exitDir === "right" ? 22 : -22}deg) scale(0.92)`
+            ? `translate3d(${exitDir === "right" ? "165%" : "-165%"}, -26px, 0) rotate(${exitDir === "right" ? 24 : -24}deg) scale(0.95)`
             : `translate3d(${restingTranslateX}px, ${restingTranslateY}px, 0) rotate(${restingRotate}deg) scale(${restingScale})`;
 
           const zIndex = 30 - layer * 5;
-          const opacity = isExiting ? 0 : Math.max(0.55, 1 - layer * 0.14);
+          // Keep every Polaroid 100% opaque (solid paper) so the card behind never bleeds through
+          const brightness = isTop ? 1 : Math.max(0.84, 1 - layer * 0.05);
 
           return (
             <div
               key={`${item.id}-${layer}`}
               style={{
                 transform,
-                opacity,
+                opacity: 1,
+                filter: `brightness(${brightness})`,
                 zIndex,
                 transition:
-                  "transform 520ms cubic-bezier(0.22, 1, 0.36, 1), opacity 460ms ease, box-shadow 300ms ease",
+                  "transform 520ms cubic-bezier(0.22, 1, 0.36, 1), filter 350ms ease, box-shadow 300ms ease",
               }}
               className={`absolute w-[300px] rounded-[5px] bg-white p-3.5 pb-12 sm:w-[390px] sm:p-4 sm:pb-14 md:w-[440px] md:p-5 md:pb-16 ${
                 isTop
