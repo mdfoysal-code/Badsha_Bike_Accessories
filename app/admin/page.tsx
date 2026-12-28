@@ -96,6 +96,8 @@ export default function AdminPage() {
   const [authenticated, setAuthenticated] = useState(false);
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [challengeToken, setChallengeToken] = useState<string | null>(null);
+  const [totpCode, setTotpCode] = useState("");
   const [loginError, setLoginError] = useState<string | null>(null);
   const [loggingIn, setLoggingIn] = useState(false);
 
@@ -183,17 +185,31 @@ export default function AdminPage() {
     setLoginError(null);
     setLoggingIn(true);
     try {
+      const payload = challengeToken
+        ? { challengeToken, code: totpCode.trim() }
+        : { password };
+
       const res = await fetch("/api/admin/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ password }),
+        body: JSON.stringify(payload),
       });
       const json = await res.json();
       if (!res.ok) {
         setLoginError(json.error || "Login failed.");
         return;
       }
+
+      if (json.requiresTotp && typeof json.challengeToken === "string") {
+        setChallengeToken(json.challengeToken);
+        setPassword("");
+        setTotpCode("");
+        return;
+      }
+
       setPassword("");
+      setChallengeToken(null);
+      setTotpCode("");
       setAuthenticated(true);
       loadAll();
     } catch {
@@ -428,29 +444,55 @@ export default function AdminPage() {
           </div>
 
           <form onSubmit={handleLogin} className="space-y-4">
-            <div>
-              <label className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-white/65">
-                Admin Password
-              </label>
-              <div className="relative">
+            {!challengeToken ? (
+              <div>
+                <label className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-white/65">
+                  Step 1 · Admin Password
+                </label>
+                <div className="relative">
+                  <input
+                    type={showPassword ? "text" : "password"}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="Enter password"
+                    autoFocus
+                    required
+                    className={`${inputClass} pr-16`}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((v) => !v)}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 cursor-pointer rounded-md px-2 py-1 text-xs font-semibold text-white/60 hover:text-white"
+                  >
+                    {showPassword ? "Hide" : "Show"}
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div>
+                <label className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-[#4db5ff]">
+                  Step 2 · 2-Step Authenticator Code
+                </label>
+                <p className="mb-2.5 text-xs text-white/60">
+                  Open Google / Microsoft Authenticator and enter the 6-digit
+                  code for <strong className="text-white">Badsha Admin</strong>.
+                </p>
                 <input
-                  type={showPassword ? "text" : "password"}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Enter password"
+                  type="text"
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  maxLength={6}
+                  value={totpCode}
+                  onChange={(e) =>
+                    setTotpCode(e.target.value.replace(/\D/g, "").slice(0, 6))
+                  }
+                  placeholder="000000"
                   autoFocus
                   required
-                  className={`${inputClass} pr-16`}
+                  className={`${inputClass} text-center font-mono text-2xl font-bold tracking-[0.35em]`}
                 />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((v) => !v)}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 cursor-pointer rounded-md px-2 py-1 text-xs font-semibold text-white/60 hover:text-white"
-                >
-                  {showPassword ? "Hide" : "Show"}
-                </button>
               </div>
-            </div>
+            )}
 
             {loginError && (
               <p className="rounded-lg bg-rose-500/15 px-3 py-2 text-xs font-semibold text-rose-400">
@@ -460,16 +502,37 @@ export default function AdminPage() {
 
             <button
               type="submit"
-              disabled={loggingIn}
+              disabled={
+                loggingIn || (Boolean(challengeToken) && totpCode.length < 6)
+              }
               className="elev-primary w-full cursor-pointer rounded-xl bg-[#0095f6] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#1877f2] disabled:opacity-60"
             >
-              {loggingIn ? "Signing in..." : "Login"}
+              {loggingIn
+                ? "Verifying..."
+                : challengeToken
+                  ? "Verify & Login"
+                  : "Continue"}
             </button>
 
-            <div className="pt-1 text-center">
+            <div className="flex items-center justify-between pt-1 text-xs">
+              {challengeToken ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setChallengeToken(null);
+                    setTotpCode("");
+                    setLoginError(null);
+                  }}
+                  className="cursor-pointer font-semibold text-white/65 hover:text-white hover:underline"
+                >
+                  ← Back to Password
+                </button>
+              ) : (
+                <span />
+              )}
               <Link
                 href="/"
-                className="text-xs font-semibold text-white/55 hover:text-white hover:underline"
+                className="font-semibold text-white/55 hover:text-white hover:underline"
               >
                 ← Back to Showroom
               </Link>
