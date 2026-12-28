@@ -78,8 +78,8 @@ function MagazinePageFace({
               </h3>
             </div>
 
-            {/* Scrollable Story Box (photo & title stay fixed) */}
-            <div className="mt-2.5 min-h-0 flex-1 overflow-y-auto overscroll-contain touch-pan-y pr-2 select-text [scrollbar-width:thin] [scrollbar-color:rgba(0,0,0,0.28)_transparent]">
+            {/* Scrollable Story Box (vertical scroll for text, horizontal swipe still turns pages) */}
+            <div className="mt-2.5 min-h-0 flex-1 overflow-y-auto overscroll-y-contain pr-2 select-text [scrollbar-width:thin] [scrollbar-color:rgba(0,0,0,0.28)_transparent]">
               {item.story ? (
                 <p className="whitespace-pre-line text-sm leading-relaxed text-neutral-700 sm:text-[15px] sm:leading-7">
                   {item.story}
