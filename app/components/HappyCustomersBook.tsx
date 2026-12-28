@@ -75,18 +75,21 @@ export default function HappyCustomersBook({
   const isPaused = isHolding || zoomIndex !== null;
 
   const advance = useCallback(
-    (step: 1 | -1 = 1) => {
+    (step: 1 | -1 = 1, preferredDir?: "left" | "right") => {
       if (count <= 1 || exitingIndex !== null) return;
       const current = ((activeIndex % count) + count) % count;
       const isMirrored = current % 2 === 1;
-      // Even (right-tilted) peels to the right; mirrored odd (left-tilted) peels to the left
-      setExitDir(step === 1 ? (isMirrored ? "left" : "right") : isMirrored ? "right" : "left");
+      // Follow user's exact drag direction when swiped manually; alternate on auto-scroll
+      setExitDir(
+        preferredDir ?? (step === 1 ? (isMirrored ? "left" : "right") : isMirrored ? "right" : "left")
+      );
       setExitingIndex(current);
 
       if (exitTimerRef.current) window.clearTimeout(exitTimerRef.current);
       exitTimerRef.current = window.setTimeout(() => {
         setActiveIndex((prev) => (prev + step + count) % count);
         setExitingIndex(null);
+        setDragX(0);
       }, 520);
     },
     [activeIndex, count, exitingIndex]
@@ -141,20 +144,28 @@ export default function HappyCustomersBook({
 
   function handlePointerUp(e: ReactPointerEvent<HTMLDivElement>) {
     setIsHolding(false);
-    setDragX(0);
     const start = pointerDownRef.current;
     pointerDownRef.current = null;
-    if (!start) return;
+    if (!start) {
+      setDragX(0);
+      return;
+    }
 
     const dx = e.clientX - start.x;
     const dy = e.clientY - start.y;
     const dt = Date.now() - start.time;
 
-    // Swipe horizontally -> manual next/prev
+    // Swipe horizontally -> always fly off in the exact direction the user dragged
     if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) {
-      advance(dx < 0 ? 1 : -1);
+      if (dx < 0) {
+        advance(1, "left");
+      } else {
+        advance(-1, "right");
+      }
       return;
     }
+
+    setDragX(0);
 
     // Quick tap (< 260ms, tiny movement):
     // Middle area -> open fullscreen zoom; left/right edges -> scroll to next/prev photo
@@ -164,7 +175,7 @@ export default function HappyCustomersBook({
       if (relX >= 0.3 && relX <= 0.7) {
         setZoomIndex(safeActive);
       } else if (count > 1) {
-        advance(relX < 0.3 ? -1 : 1);
+        advance(relX < 0.3 ? -1 : 1, relX < 0.3 ? "right" : "left");
       }
     }
   }
@@ -246,7 +257,7 @@ export default function HappyCustomersBook({
               ? -layer * 6
               : layer * 6;
 
-          const isDraggingTop = isTop && dragX !== 0;
+          const isDraggingTop = isTop && dragX !== 0 && !isExiting;
           const transform = isExiting
             ? `translate3d(${exitDir === "right" ? "165%" : "-165%"}, -26px, 0) rotate(${exitDir === "right" ? 24 : -24}deg) scale(0.95)`
             : isDraggingTop
