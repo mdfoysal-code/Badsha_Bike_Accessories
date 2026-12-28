@@ -4,6 +4,7 @@ import { requireAdmin } from "@/lib/adminAuth";
 import { getDbPool } from "@/lib/db";
 import {
   buildMotorcycleFields,
+  ensureMotorcycleDisplayOrder,
   MOTORCYCLE_COLUMNS,
   toPost,
   type MotorcycleRecord,
@@ -34,13 +35,14 @@ export async function GET(request: NextRequest) {
       params.push(pattern, pattern);
     }
 
+    await ensureMotorcycleDisplayOrder();
     const whereClause =
       conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
     const [rows] = await pool.query<MotorcycleRecord[]>(
       `SELECT ${MOTORCYCLE_COLUMNS}
        FROM motorcycles
        ${whereClause}
-       ORDER BY created_at DESC, id DESC`,
+       ORDER BY display_order ASC, created_at DESC, id DESC`,
       params
     );
 

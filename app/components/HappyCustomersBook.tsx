@@ -143,9 +143,16 @@ export default function HappyCustomersBook({
       return;
     }
 
-    // Quick tap (< 260ms, tiny movement) -> open fullscreen zoom lightbox
+    // Quick tap (< 260ms, tiny movement):
+    // Middle area -> open fullscreen zoom; left/right edges -> scroll to next/prev photo
     if (dt < 260 && Math.hypot(dx, dy) < 12 && count > 0) {
-      setZoomIndex(safeActive);
+      const rect = e.currentTarget.getBoundingClientRect();
+      const relX = (e.clientX - rect.left) / Math.max(1, rect.width);
+      if (relX >= 0.3 && relX <= 0.7) {
+        setZoomIndex(safeActive);
+      } else if (count > 1) {
+        advance(relX < 0.3 ? -1 : 1);
+      }
     }
   }
 
@@ -265,35 +272,6 @@ export default function HappyCustomersBook({
                   sizes="(max-width: 640px) 310px, (max-width: 768px) 400px, 450px"
                   className="object-cover object-center"
                 />
-
-                {/* Subtle zoom button on top card */}
-                {isTop && (
-                  <button
-                    type="button"
-                    onPointerDown={(e) => e.stopPropagation()}
-                    onPointerUp={(e) => e.stopPropagation()}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setZoomIndex(idx);
-                    }}
-                    aria-label="Zoom customer photo"
-                    className="absolute right-2 top-2 z-20 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-sm transition hover:scale-105 hover:bg-black/80"
-                  >
-                    <svg
-                      className="h-4 w-4"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
-                      strokeWidth={2.2}
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        d="M21 21l-4.35-4.35M11 18a7 7 0 100-14 7 7 0 000 14zm0-10v6m-3-3h6"
-                      />
-                    </svg>
-                  </button>
-                )}
               </div>
 
               {/* Polaroid Bottom White Chin Caption */}

@@ -1,10 +1,25 @@
 import type { RowDataPacket } from "mysql2/promise";
-import type {
-  MotorcycleMediaItem,
-  MotorcycleRow,
-  MotorcycleStatus,
-  MotorcycleWithMedia,
+import {
+  getDbPool,
+  type MotorcycleMediaItem,
+  type MotorcycleRow,
+  type MotorcycleStatus,
+  type MotorcycleWithMedia,
 } from "./db";
+
+let motorcycleOrderEnsured = false;
+
+export async function ensureMotorcycleDisplayOrder() {
+  if (motorcycleOrderEnsured) return;
+  try {
+    await getDbPool().execute(
+      "ALTER TABLE motorcycles ADD COLUMN display_order INT NOT NULL DEFAULT 0"
+    );
+  } catch {
+    // Column already exists
+  }
+  motorcycleOrderEnsured = true;
+}
 
 export const MOTORCYCLE_COLUMNS =
   "id, brand_id, model_name, brand, brand_logo, price, engine_capacity, stock_quantity, status, description, specifications, image_url, images, videos, created_at, updated_at";

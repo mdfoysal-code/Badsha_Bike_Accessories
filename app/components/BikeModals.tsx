@@ -12,9 +12,10 @@ export const MAP_URL = "https://share.google/gTP5R3fyJWhvMEJkQ";
 export const FACEBOOK_URL =
   "https://www.facebook.com/profile.php?id=100064306382922";
 export const INSTAGRAM_URL = "https://www.instagram.com/badsh_abikeaccessories/#";
-export const WHATSAPP_URL = "https://wa.me/8801700000000";
-export const GMAIL_ADDRESS = "badshabikeaccessories@gmail.com";
-export const PHONE_NUMBER = "+880 1700-000000";
+export const WHATSAPP_NUMBER = "01819013017";
+export const WHATSAPP_URL = "https://wa.me/8801819013017";
+export const GMAIL_ADDRESS = "mdfoysal9859@gmail.com";
+export const PHONE_NUMBER = "01913632202";
 
 export function BrandLogoBadge({
   brand,
@@ -61,12 +62,14 @@ export function BikeDetailsModal({
   bike,
   isDark,
   isBangla,
+  onToggleBangla,
   onClose,
   onBookNow,
 }: {
   bike: MotorcycleWithMedia;
   isDark: boolean;
   isBangla: boolean;
+  onToggleBangla?: () => void;
   onClose: () => void;
   onBookNow: (bike: MotorcycleWithMedia) => void;
 }) {
@@ -193,16 +196,32 @@ export function BikeDetailsModal({
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label={t.close}
-            className={`flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full transition-all duration-200 ${
-              isDark
-                ? "elev-btn-dark bg-[#262626] hover:bg-[#363636]"
-                : "elev-btn-light bg-[#efefef] hover:bg-[#dbdbdb]"
-            }`}
-          >
+          <div className="flex shrink-0 items-center gap-2">
+            {onToggleBangla && (
+              <button
+                type="button"
+                onClick={onToggleBangla}
+                className={`cursor-pointer rounded-lg px-3 py-1 text-xs font-bold transition ${
+                  isBangla
+                    ? "elev-primary bg-[#0095f6] text-white hover:bg-[#1877f2]"
+                    : isDark
+                      ? "elev-btn-dark bg-[#262626] text-[#f5f5f5] hover:bg-[#363636]"
+                      : "elev-btn-light bg-[#efefef] text-[#000000] hover:bg-[#dbdbdb]"
+                }`}
+              >
+                {isBangla ? "English" : "বাংলা"}
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label={t.close}
+              className={`flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full transition-all duration-200 ${
+                isDark
+                  ? "elev-btn-dark bg-[#262626] hover:bg-[#363636]"
+                  : "elev-btn-light bg-[#efefef] hover:bg-[#dbdbdb]"
+              }`}
+            >
             <svg
               className="h-4 w-4"
               fill="none"
@@ -216,7 +235,8 @@ export function BikeDetailsModal({
                 d="M6 18L18 6M6 6l12 12"
               />
             </svg>
-          </button>
+            </button>
+          </div>
         </div>
 
         {/* Scrollable body */}
@@ -793,7 +813,7 @@ export function AboutModal({
                 rel="noopener noreferrer"
                 className="font-semibold text-emerald-500 hover:underline"
               >
-                {PHONE_NUMBER}
+                {WHATSAPP_NUMBER}
               </a>
             </p>
             <p>

@@ -388,6 +388,53 @@ export default function AdminPage() {
     });
   }
 
+  function movePreviewImage(idx: number, dir: -1 | 1) {
+    setForm((prev) => {
+      const arr = prev.imagesText
+        .split(/\r?\n/)
+        .map((s) => s.trim())
+        .filter(Boolean);
+      const target = idx + dir;
+      if (target < 0 || target >= arr.length) return prev;
+      [arr[idx], arr[target]] = [arr[target], arr[idx]];
+      return { ...prev, imagesText: arr.join("\n") };
+    });
+  }
+
+  async function reorderList<T extends { id: number }>(
+    table: "motorcycles" | "happy_customers" | "empire_history",
+    items: T[],
+    setItems: (next: T[]) => void,
+    idx: number,
+    dir: -1 | 1
+  ) {
+    const target = idx + dir;
+    if (target < 0 || target >= items.length) return;
+    const next = [...items];
+    [next[idx], next[target]] = [next[target], next[idx]];
+    setItems(next);
+    try {
+      const res = await fetch("/api/admin/reorder", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ table, ids: next.map((x) => x.id) }),
+      });
+      if (res.status === 401) {
+        setAuthenticated(false);
+        return;
+      }
+      if (!res.ok) {
+        showToast("err", "Failed to save new order.");
+        await loadAll();
+        return;
+      }
+      showToast("ok", "Order updated on live site!");
+    } catch {
+      showToast("err", "Network error while saving order.");
+      await loadAll();
+    }
+  }
+
   async function handleSaveBike(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setFormError(null);
@@ -1255,6 +1302,44 @@ export default function AdminPage() {
                         </button>
 
                         <div className="flex items-center gap-1.5">
+                          {!search.trim() && (
+                            <>
+                              <button
+                                type="button"
+                                disabled={bikes.indexOf(bike) <= 0}
+                                onClick={() =>
+                                  reorderList(
+                                    "motorcycles",
+                                    bikes,
+                                    setBikes,
+                                    bikes.indexOf(bike),
+                                    -1
+                                  )
+                                }
+                                title="Move earlier"
+                                className="cursor-pointer rounded-lg border border-[#2c2c2c] bg-[#1a1a1a] px-2 py-1 text-xs font-bold text-white/80 hover:bg-[#2a2a2a] disabled:opacity-30"
+                              >
+                                ↑
+                              </button>
+                              <button
+                                type="button"
+                                disabled={bikes.indexOf(bike) >= bikes.length - 1}
+                                onClick={() =>
+                                  reorderList(
+                                    "motorcycles",
+                                    bikes,
+                                    setBikes,
+                                    bikes.indexOf(bike),
+                                    1
+                                  )
+                                }
+                                title="Move later"
+                                className="cursor-pointer rounded-lg border border-[#2c2c2c] bg-[#1a1a1a] px-2 py-1 text-xs font-bold text-white/80 hover:bg-[#2a2a2a] disabled:opacity-30"
+                              >
+                                ↓
+                              </button>
+                            </>
+                          )}
                           <button
                             type="button"
                             onClick={() => openEditModal(bike)}
@@ -1375,6 +1460,40 @@ export default function AdminPage() {
                       <div className="flex shrink-0 items-center gap-1.5">
                         <button
                           type="button"
+                          disabled={idx === 0}
+                          onClick={() =>
+                            reorderList(
+                              "happy_customers",
+                              customers,
+                              setCustomers,
+                              idx,
+                              -1
+                            )
+                          }
+                          title="Move earlier"
+                          className="cursor-pointer rounded-lg border border-[#2c2c2c] bg-[#1a1a1a] px-2 py-1 text-xs font-bold text-white/80 hover:bg-[#2a2a2a] disabled:opacity-30"
+                        >
+                          ↑
+                        </button>
+                        <button
+                          type="button"
+                          disabled={idx === customers.length - 1}
+                          onClick={() =>
+                            reorderList(
+                              "happy_customers",
+                              customers,
+                              setCustomers,
+                              idx,
+                              1
+                            )
+                          }
+                          title="Move later"
+                          className="cursor-pointer rounded-lg border border-[#2c2c2c] bg-[#1a1a1a] px-2 py-1 text-xs font-bold text-white/80 hover:bg-[#2a2a2a] disabled:opacity-30"
+                        >
+                          ↓
+                        </button>
+                        <button
+                          type="button"
                           onClick={() => openEditCustomerModal(c)}
                           className="elev-primary cursor-pointer rounded-lg bg-[#0095f6] px-3 py-1 text-xs font-bold text-white transition hover:bg-[#1877f2]"
                         >
@@ -1434,6 +1553,40 @@ export default function AdminPage() {
                         )}
                       </div>
                       <div className="flex shrink-0 items-center gap-1.5">
+                        <button
+                          type="button"
+                          disabled={idx === 0}
+                          onClick={() =>
+                            reorderList(
+                              "empire_history",
+                              historyEntries,
+                              setHistoryEntries,
+                              idx,
+                              -1
+                            )
+                          }
+                          title="Move earlier"
+                          className="cursor-pointer rounded-lg border border-[#2c2c2c] bg-[#1a1a1a] px-2 py-1 text-xs font-bold text-white/80 hover:bg-[#2a2a2a] disabled:opacity-30"
+                        >
+                          ↑
+                        </button>
+                        <button
+                          type="button"
+                          disabled={idx === historyEntries.length - 1}
+                          onClick={() =>
+                            reorderList(
+                              "empire_history",
+                              historyEntries,
+                              setHistoryEntries,
+                              idx,
+                              1
+                            )
+                          }
+                          title="Move later"
+                          className="cursor-pointer rounded-lg border border-[#2c2c2c] bg-[#1a1a1a] px-2 py-1 text-xs font-bold text-white/80 hover:bg-[#2a2a2a] disabled:opacity-30"
+                        >
+                          ↓
+                        </button>
                         <button
                           type="button"
                           onClick={() => openEditHistoryModal(h)}
@@ -1741,9 +1894,12 @@ export default function AdminPage() {
                 )}
 
                 {previewImages.length > 0 && (
-                  <div className="mb-2 flex gap-2 overflow-x-auto pb-1 pt-1">
+                  <div className="mb-2 flex gap-2.5 overflow-x-auto pb-2 pt-2">
                     {previewImages.map((src, i) => (
-                      <div key={`${src}-${i}`} className="relative shrink-0">
+                      <div
+                        key={`${src}-${i}`}
+                        className="relative flex shrink-0 flex-col items-center gap-1"
+                      >
                         <img
                           src={src}
                           alt={`Preview ${i + 1}`}
@@ -1757,6 +1913,28 @@ export default function AdminPage() {
                         >
                           ✕
                         </button>
+                        {previewImages.length > 1 && (
+                          <div className="flex items-center gap-1">
+                            <button
+                              type="button"
+                              disabled={i === 0}
+                              onClick={() => movePreviewImage(i, -1)}
+                              title="Move left"
+                              className="cursor-pointer rounded bg-[#262626] px-1.5 py-0.5 text-[10px] font-bold text-white hover:bg-[#363636] disabled:opacity-30"
+                            >
+                              ←
+                            </button>
+                            <button
+                              type="button"
+                              disabled={i === previewImages.length - 1}
+                              onClick={() => movePreviewImage(i, 1)}
+                              title="Move right"
+                              className="cursor-pointer rounded bg-[#262626] px-1.5 py-0.5 text-[10px] font-bold text-white hover:bg-[#363636] disabled:opacity-30"
+                            >
+                              →
+                            </button>
+                          </div>
+                        )}
                       </div>
                     ))}
                   </div>

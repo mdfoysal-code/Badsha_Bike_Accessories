@@ -13,6 +13,11 @@ import HappyCustomersBook, {
 import BadshaEmpireAlbum, {
   type EmpireHistoryItem,
 } from "./components/BadshaEmpireAlbum";
+import {
+  SideMenuDrawer,
+  UserAuthModal,
+  type ClientUser,
+} from "./components/SideMenuAndAuth";
 import SmartImage from "./components/SmartImage";
 import {
   AboutModal,
@@ -103,7 +108,8 @@ function CompactBikeCard({
 }
 
 export default function Home() {
-  const [isDark, setIsDark] = useState(true);
+  // Always default to Day (Light) mode unless logged-in user saved Dark mode
+  const [isDark, setIsDark] = useState(false);
   const [isBangla, setIsBangla] = useState(false);
   const [view, setView] = useState<ViewMode>("landing");
   const [searchQuery, setSearchQuery] = useState("");
@@ -121,6 +127,11 @@ export default function Home() {
     null
   );
   const [showAbout, setShowAbout] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [authModalMode, setAuthModalMode] = useState<
+    "signin" | "signup" | null
+  >(null);
+  const [currentUser, setCurrentUser] = useState<ClientUser | null>(null);
 
   // Keep latest bikes accessible inside popstate listener
   const bikesRef = useRef<MotorcycleWithMedia[]>([]);
@@ -130,6 +141,8 @@ export default function Home() {
 
   // Helper to apply a history NavState to React state
   const applyNavState = useCallback((state: NavState) => {
+    setMenuOpen(false);
+    setAuthModalMode(null);
     setView(state.view);
     setShowAbout(state.showAbout);
     setDetailsBike(
@@ -249,6 +262,74 @@ export default function Home() {
 
   useEffect(() => {
     let cancelled = false;
+    async function loadUser() {
+      try {
+        const res = await fetch("/api/auth/me", { cache: "no-store" });
+        const json = await res.json();
+        if (!cancelled && json?.user) {
+          const u = json.user as ClientUser;
+          setCurrentUser(u);
+          setIsDark(u.theme_preference === "dark");
+        }
+      } catch {
+        // Guest user -> keep Day mode default
+      }
+    }
+    loadUser();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const handleToggleTheme = useCallback(() => {
+    setIsDark((prev) => {
+      const next = !prev;
+      if (currentUser) {
+        fetch("/api/auth/me", {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ theme: next ? "dark" : "light" }),
+        }).catch(() => {});
+        setCurrentUser((u) =>
+          u ? { ...u, theme_preference: next ? "dark" : "light" } : null
+        );
+      }
+      return next;
+    });
+  }, [currentUser]);
+
+  const handleScrollToSection = useCallback(
+    (sectionId: "happy-customers" | "history-badsha-empire") => {
+      setSearchQuery("");
+      if (view !== "landing") {
+        pushNav({
+          view: "landing",
+          detailsBikeId: null,
+          bookingBikeId: null,
+          showAbout: false,
+        });
+        setTimeout(() => {
+          document
+            .getElementById(sectionId)
+            ?.scrollIntoView({ behavior: "smooth", block: "start" });
+        }, 120);
+      } else {
+        document
+          .getElementById(sectionId)
+          ?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    },
+    [pushNav, view]
+  );
+
+  const handleUserLogout = useCallback(async () => {
+    await fetch("/api/auth/me", { method: "DELETE" }).catch(() => {});
+    setCurrentUser(null);
+    setIsDark(false);
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
     async function loadData() {
       try {
         setLoading(true);
@@ -327,8 +408,8 @@ export default function Home() {
       electricBike: "ইলেকট্রিক বাইক",
       bikeParts: "বাইক পার্টস",
       randomTitle: "র‍্যান্ডম উপলব্ধ বাইক",
-      happyCustomersTitle: "সন্তুষ্ট কাস্টমাররা",
-      empireHistoryTitle: "বাদশা এম্পায়ারের ইতিহাস",
+      happyCustomersTitle: "সন্তুষ্ট কাস্টমাররা 😊",
+      empireHistoryTitle: "বাদশা এম্পায়ারের ইতিহাস 👑",
       back: "হোমে ফিরুন",
       loading: "লোড হচ্ছে...",
       empty: "এখনো কোনো বাইক যোগ করা হয়নি।",
@@ -346,8 +427,8 @@ export default function Home() {
       electricBike: "Electric-bike",
       bikeParts: "Bike parts",
       randomTitle: "Random Available bikes",
-      happyCustomersTitle: "Happy Customers",
-      empireHistoryTitle: "History of Badsha Empire",
+      happyCustomersTitle: "Happy Customers 😊",
+      empireHistoryTitle: "History of Badsha Empire 👑",
       back: "Back to Home",
       loading: "Loading...",
       empty: "No bike posts in the database yet.",
@@ -399,15 +480,41 @@ export default function Home() {
         />
         <div className="mx-auto max-w-7xl px-4 py-3 sm:px-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            {/* Brand Logo + Wordmark */}
-            <button
-              type="button"
-              onClick={() => {
-                setSearchQuery("");
-                openView("landing");
-              }}
-              className="flex min-w-0 cursor-pointer items-center gap-2.5 text-left"
-            >
+            {/* Menu Hamburger + Brand Logo + Wordmark */}
+            <div className="flex min-w-0 items-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => setMenuOpen(true)}
+                aria-label="Open menu"
+                className={`flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-xl border transition-all duration-200 hover:-translate-y-[1px] active:translate-y-0 ${
+                  isDark
+                    ? "elev-btn-dark border-[#262626] bg-[#1a1a1a] text-white hover:bg-[#262626]"
+                    : "elev-btn-light border-[#dbdbdb] bg-white/95 text-[#000000] hover:bg-[#efefef]"
+                }`}
+              >
+                <svg
+                  className="h-5 w-5"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  strokeWidth={2.4}
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M4 6h16M4 12h16M4 18h16"
+                  />
+                </svg>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchQuery("");
+                  openView("landing");
+                }}
+                className="flex min-w-0 cursor-pointer items-center gap-2.5 text-left"
+              >
               <span
                 className={`flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-tr from-[#feda75] via-[#d62976] to-[#4f5bd5] p-[2px] sm:h-14 sm:w-14 ${
                   isDark
@@ -431,13 +538,14 @@ export default function Home() {
               >
                 {t.title}
               </h1>
-            </button>
+              </button>
+            </div>
 
             {/* Right Controls: Dark/Light + Eng/Bang */}
             <div className="flex w-full shrink-0 items-center justify-between gap-2 sm:w-auto sm:justify-end">
               <button
                 type="button"
-                onClick={() => setIsDark((prev) => !prev)}
+                onClick={handleToggleTheme}
                 aria-label="Toggle dark and light mode"
                 className={`flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-sm font-semibold transition-all duration-200 hover:-translate-y-[1px] active:translate-y-0 ${isDark
                     ? "elev-btn-dark bg-[#262626] text-[#f5f5f5] hover:bg-[#363636]"
@@ -577,10 +685,40 @@ export default function Home() {
               rel="noopener noreferrer"
               className={pillClass}
             >
-              WhatsApp
+              <svg
+                className="h-4 w-4 shrink-0 text-[#25D366]"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+                aria-hidden="true"
+              >
+                <path d="M12.03 2C6.51 2 2.04 6.47 2.04 11.98c0 1.76.46 3.48 1.34 4.99L2 22l5.17-1.35a9.95 9.95 0 004.86 1.24h.01c5.51 0 9.98-4.47 9.98-9.98A9.97 9.97 0 0012.03 2zm5.82 14.12c-.25.7-1.44 1.34-2 1.42-.51.08-1.15.11-1.86-.12-.43-.14-.99-.32-1.7-.63-2.99-1.29-4.94-4.3-5.09-4.5-.15-.2-1.22-1.62-1.22-3.09s.77-2.2 1.04-2.5c.27-.3.6-.37.8-.37.2 0 .4 0 .58.01.19.01.44-.07.69.52.25.6.86 2.1.93 2.25.08.15.13.33.03.53-.1.2-.15.33-.3.5-.15.18-.32.39-.45.53-.15.15-.31.31-.13.61.18.3.78 1.29 1.68 2.09 1.16 1.03 2.14 1.35 2.44 1.5.3.15.48.13.66-.08.18-.2.76-.88.96-1.18.2-.3.4-.25.68-.15.28.1 1.76.83 2.06.98.3.15.5.22.58.35.08.13.08.73-.17 1.43z" />
+              </svg>
+              <span>WhatsApp</span>
             </a>
             <a href={`mailto:${GMAIL_ADDRESS}`} className={pillClass}>
-              Gmail
+              <svg
+                className="h-4 w-4 shrink-0"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <path
+                  fill="#EA4335"
+                  d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h2V10.6L12 15l6-4.4V20h2c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2z"
+                />
+                <path
+                  fill="#4285F4"
+                  d="M4 20h2v-9.4L2 7.7V18c0 1.1.9 2 2 2z"
+                />
+                <path
+                  fill="#34A853"
+                  d="M18 20h2c1.1 0 2-.9 2-2V7.7l-4 2.9V20z"
+                />
+                <path
+                  fill="#FBBC05"
+                  d="M18 10.6V6l-6 4.4L6 6v4.6L12 15l6-4.4z"
+                />
+              </svg>
+              <span>Gmail</span>
             </a>
             <a
               href={`tel:${PHONE_NUMBER.replace(/\s|-/g, "")}`}
@@ -867,8 +1005,12 @@ export default function Home() {
               )}
             </section>
 
-            {/* Happy Customers 3D Flipbook Album */}
-            <section aria-label="Happy customers" className="pt-2">
+            {/* Happy Customers Polaroid Stack */}
+            <section
+              id="happy-customers"
+              aria-label="Happy customers"
+              className="scroll-mt-36 pt-2"
+            >
               <h2
                 className={`mb-5 inline-block rounded-lg border px-4 py-1.5 text-xl font-extrabold backdrop-blur-sm sm:text-2xl ${isDark
                     ? "elev-surface-dark border-[#262626] bg-black/80 text-white"
@@ -885,8 +1027,12 @@ export default function Home() {
               />
             </section>
 
-            {/* History of Badsha Empire Lay-Flat Photo Album */}
-            <section aria-label="History of Badsha Empire" className="pt-4">
+            {/* History of Badsha Empire Rolled-Spine Album */}
+            <section
+              id="history-badsha-empire"
+              aria-label="History of Badsha Empire"
+              className="scroll-mt-36 pt-4"
+            >
               <h2
                 className={`mb-5 inline-block rounded-lg border px-4 py-1.5 text-xl font-extrabold backdrop-blur-sm sm:text-2xl ${isDark
                     ? "elev-surface-dark border-[#262626] bg-black/80 text-white"
@@ -906,6 +1052,34 @@ export default function Home() {
         )}
       </main>
 
+      {/* Side Menu Drawer */}
+      <SideMenuDrawer
+        open={menuOpen}
+        isDark={isDark}
+        isBangla={isBangla}
+        user={currentUser}
+        onClose={() => setMenuOpen(false)}
+        onSelectView={(v) => openView(v)}
+        onScrollToSection={handleScrollToSection}
+        onOpenAuth={(mode) => setAuthModalMode(mode)}
+        onLogout={handleUserLogout}
+      />
+
+      {/* User Sign Up / Sign In Modal */}
+      {authModalMode && (
+        <UserAuthModal
+          initialMode={authModalMode}
+          isDark={isDark}
+          isBangla={isBangla}
+          onClose={() => setAuthModalMode(null)}
+          onAuthenticated={(u) => {
+            setCurrentUser(u);
+            setIsDark(u.theme_preference === "dark");
+            setAuthModalMode(null);
+          }}
+        />
+      )}
+
       {/* Modals */}
       {showAbout && (
         <AboutModal
@@ -920,6 +1094,7 @@ export default function Home() {
           bike={detailsBike}
           isDark={isDark}
           isBangla={isBangla}
+          onToggleBangla={() => setIsBangla((prev) => !prev)}
           onClose={navigateBack}
           onBookNow={openBooking}
         />

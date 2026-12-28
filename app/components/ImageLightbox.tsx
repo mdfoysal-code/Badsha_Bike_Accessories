@@ -432,55 +432,9 @@ export default function ImageLightbox({
         )}
       </div>
 
-      {/* Bottom Controls: Zoom buttons + Slide dots */}
-      <div className="flex flex-col items-center gap-2 px-4 py-3 text-white">
-        {current.media_type !== "video" && (
-          <div className="elev-surface-dark flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 backdrop-blur-md">
-            <button
-              type="button"
-              onClick={() =>
-                setScale((s) => {
-                  const next = clamp(Number((s - 0.5).toFixed(2)), MIN_SCALE, MAX_SCALE);
-                  if (next <= 1) setOffset({ x: 0, y: 0 });
-                  else setOffset((o) => clampOffset(o.x, o.y, next));
-                  return next;
-                })
-              }
-              disabled={scale <= MIN_SCALE}
-              aria-label="Zoom out"
-              className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full bg-white/15 text-base font-bold transition hover:bg-white/25 disabled:opacity-35"
-            >
-              −
-            </button>
-            <span className="min-w-[3.2rem] text-center text-xs font-bold">
-              {Math.round(scale * 100)}%
-            </span>
-            <button
-              type="button"
-              onClick={() =>
-                setScale((s) =>
-                  clamp(Number((s + 0.5).toFixed(2)), MIN_SCALE, MAX_SCALE)
-                )
-              }
-              disabled={scale >= MAX_SCALE}
-              aria-label="Zoom in"
-              className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full bg-white/15 text-base font-bold transition hover:bg-white/25 disabled:opacity-35"
-            >
-              +
-            </button>
-            {scale > 1 && (
-              <button
-                type="button"
-                onClick={resetZoom}
-                className="ml-1 cursor-pointer rounded-full bg-white/20 px-2.5 py-1 text-[11px] font-bold transition hover:bg-white/30"
-              >
-                Reset
-              </button>
-            )}
-          </div>
-        )}
-
-        {media.length > 1 && (
+      {/* Bottom Slide Dots (zoom still works via pinch, double-tap, wheel, and +/- keys) */}
+      {media.length > 1 && (
+        <div className="flex flex-col items-center gap-2 px-4 py-3 text-white">
           <div className="flex items-center gap-1.5">
             {media.slice(0, 12).map((_, idx) => (
               <button
@@ -497,8 +451,8 @@ export default function ImageLightbox({
               />
             ))}
           </div>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   );
 }

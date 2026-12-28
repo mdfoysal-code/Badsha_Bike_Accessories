@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import type { RowDataPacket } from "mysql2/promise";
 import { getDbPool, type BrandRow, type BrandWithBikes } from "@/lib/db";
 import {
+  ensureMotorcycleDisplayOrder,
   MOTORCYCLE_COLUMNS,
   toPost,
   type MotorcycleRecord,
@@ -18,10 +19,11 @@ export async function GET() {
        ORDER BY name ASC`
     );
 
+    await ensureMotorcycleDisplayOrder();
     const [bikeRows] = await pool.query<MotorcycleRecord[]>(
       `SELECT ${MOTORCYCLE_COLUMNS}
        FROM motorcycles
-       ORDER BY created_at DESC, id DESC`
+       ORDER BY display_order ASC, created_at DESC, id DESC`
     );
 
     const bikes = bikeRows.map(toPost);

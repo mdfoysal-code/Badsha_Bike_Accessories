@@ -69,24 +69,6 @@ function MagazinePageFace({
               sizes="(max-width: 640px) 88vw, (max-width: 768px) 540px, 640px"
               className="object-cover object-center transition-transform duration-500 group-hover:scale-[1.03]"
             />
-
-            {/* Zoom pill indicator */}
-            <span className="absolute right-2.5 top-2.5 z-20 inline-flex items-center gap-1 rounded-full bg-black/60 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-sm transition group-hover:bg-black/80">
-              <svg
-                className="h-3.5 w-3.5"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                strokeWidth={2.2}
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M21 21l-4.35-4.35M11 18a7 7 0 100-14 7 7 0 000 14zm0-10v6m-3-3h6"
-                />
-              </svg>
-              {isBangla ? "জুম" : "Zoom"}
-            </span>
           </div>
 
           {/* Bottom Story Section: Title fixed, ONLY story text scrolls */}
