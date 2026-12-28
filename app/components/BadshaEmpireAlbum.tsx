@@ -48,7 +48,7 @@ function LayFlatPage({
             alt={page.item.title}
             loading="lazy"
             draggable={false}
-            className="h-full w-full object-cover object-center"
+            className="absolute inset-0 h-full w-full object-cover object-center"
           />
 
           {/* Bottom soft gradient for title / year / story */}
@@ -257,7 +257,7 @@ export default function BadshaEmpireAlbum({
             {/* Left Full-Bleed Page */}
             <div
               onClick={() => canPrev && triggerFlip("prev")}
-              className={`relative h-full w-full ${
+              className={`relative h-full min-h-0 w-full min-w-0 overflow-hidden ${
                 canPrev ? "cursor-pointer" : ""
               }`}
             >
@@ -272,7 +272,7 @@ export default function BadshaEmpireAlbum({
             {/* Right Full-Bleed Page */}
             <div
               onClick={() => canNext && triggerFlip("next")}
-              className={`relative h-full w-full ${
+              className={`relative h-full min-h-0 w-full min-w-0 overflow-hidden ${
                 canNext ? "cursor-pointer" : ""
               }`}
             >

@@ -13,6 +13,7 @@ import {
   type FormEvent,
 } from "react";
 import type { BrandWithBikes, MotorcycleStatus, MotorcycleWithMedia } from "@/lib/db";
+import { normalizeImageForUpload } from "@/lib/normalizeImage";
 import { formatPrice, isLogoImage } from "../components/BikePost";
 import type { HappyCustomerItem } from "../components/HappyCustomersBook";
 import type { EmpireHistoryItem } from "../components/BadshaEmpireAlbum";
@@ -333,13 +334,17 @@ export default function AdminPage() {
 
     try {
       for (let i = 0; i < files.length; i++) {
-        const file = files[i];
+        const rawFile = files[i];
         setUploadingMedia(
-          `Uploading ${kind === "image" ? "photo" : "video"} ${i + 1}/${files.length}...`
+          `Fixing & uploading ${kind === "image" ? "photo" : "video"} ${i + 1}/${files.length}...`
         );
-        const safeName = file.name.replace(/[^a-zA-Z0-9._-]+/g, "-");
+        const fileToUpload =
+          kind === "image"
+            ? await normalizeImageForUpload(rawFile, "bike")
+            : rawFile;
+        const safeName = fileToUpload.name.replace(/[^a-zA-Z0-9._-]+/g, "-");
         const folder = kind === "image" ? "bikes/photos" : "bikes/videos";
-        const blob = await upload(`${folder}/${safeName}`, file, {
+        const blob = await upload(`${folder}/${safeName}`, fileToUpload, {
           access: "public",
           handleUploadUrl: "/api/admin/upload",
         });
@@ -638,13 +643,14 @@ export default function AdminPage() {
     setCustomerError(null);
     setUploadingCustomerPhoto(true);
     try {
-      const safeName = file.name.replace(/[^a-zA-Z0-9._-]+/g, "-");
-      const blob = await upload(`happy-customers/${safeName}`, file, {
+      const fixedFile = await normalizeImageForUpload(file, "happy-customer");
+      const safeName = fixedFile.name.replace(/[^a-zA-Z0-9._-]+/g, "-");
+      const blob = await upload(`happy-customers/${safeName}`, fixedFile, {
         access: "public",
         handleUploadUrl: "/api/admin/upload",
       });
       setCustomerForm((p) => ({ ...p, photo_url: blob.url }));
-      showToast("ok", "Photo uploaded! Click Save to publish.");
+      showToast("ok", "Photo auto-fitted & uploaded! Click Save to publish.");
     } catch (err) {
       setCustomerError(
         err instanceof Error ? err.message : "Failed to upload photo."
@@ -758,13 +764,14 @@ export default function AdminPage() {
     setHistoryError(null);
     setUploadingHistoryPhoto(true);
     try {
-      const safeName = file.name.replace(/[^a-zA-Z0-9._-]+/g, "-");
-      const blob = await upload(`empire-history/${safeName}`, file, {
+      const fixedFile = await normalizeImageForUpload(file, "empire-history");
+      const safeName = fixedFile.name.replace(/[^a-zA-Z0-9._-]+/g, "-");
+      const blob = await upload(`empire-history/${safeName}`, fixedFile, {
         access: "public",
         handleUploadUrl: "/api/admin/upload",
       });
       setHistoryForm((p) => ({ ...p, photo_url: blob.url }));
-      showToast("ok", "Photo uploaded! Click Save to publish.");
+      showToast("ok", "Photo auto-fitted & uploaded! Click Save to publish.");
     } catch (err) {
       setHistoryError(
         err instanceof Error ? err.message : "Failed to upload photo."

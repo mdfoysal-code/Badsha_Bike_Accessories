@@ -54,13 +54,13 @@ function BookPageContent({
 
       {/* Main Photo / Cover */}
       {page.kind === "customer" ? (
-        <div className="relative flex-1 overflow-hidden bg-[#eae7df] shadow-[inset_0_0_0_1px_rgba(0,0,0,0.06)]">
+        <div className="relative min-h-0 flex-1 overflow-hidden bg-[#eae7df] shadow-[inset_0_0_0_1px_rgba(0,0,0,0.06)]">
           <img
             src={page.item.photo_url}
             alt={page.item.customer_name}
             loading="lazy"
             draggable={false}
-            className="h-full w-full object-cover object-center transition-transform duration-500"
+            className="absolute inset-0 h-full w-full object-cover object-center transition-transform duration-500"
           />
           {onZoom && (
             <button
@@ -265,7 +265,7 @@ export default function HappyCustomersBook({
             {/* Left Page (click to turn back) */}
             <div
               onClick={() => canPrev && triggerFlip("prev")}
-              className={`relative h-full w-full ${
+              className={`relative h-full min-h-0 w-full min-w-0 overflow-hidden ${
                 canPrev ? "cursor-pointer" : ""
               }`}
             >
@@ -280,7 +280,7 @@ export default function HappyCustomersBook({
             {/* Right Page (click to turn forward) */}
             <div
               onClick={() => canNext && triggerFlip("next")}
-              className={`relative h-full w-full ${
+              className={`relative h-full min-h-0 w-full min-w-0 overflow-hidden ${
                 canNext ? "cursor-pointer" : ""
               }`}
             >

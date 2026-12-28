@@ -1,0 +1,97 @@
+export type ImagePreset = "bike" | "happy-customer" | "empire-history";
+
+interface PresetConfig {
+  width: number;
+  height: number;
+  /** Vertical focal point for cropping (0 = top, 0.5 = center). Lower values keep faces/heads visible. */
+  focalY: number;
+}
+
+const PRESETS: Record<ImagePreset, PresetConfig> = {
+  // 1:1 square for bike cards & 3D showcase
+  bike: { width: 1200, height: 1200, focalY: 0.5 },
+  // Portrait editorial book page (slightly top-biased so faces are never cropped out)
+  "happy-customer": { width: 960, height: 1200, focalY: 0.32 },
+  // Lay-flat half-spread album page
+  "empire-history": { width: 1080, height: 1260, focalY: 0.4 },
+};
+
+function loadImage(file: File): Promise<HTMLImageElement> {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      resolve(img);
+    };
+    img.onerror = (err) => {
+      URL.revokeObjectURL(url);
+      reject(err);
+    };
+    img.src = url;
+  });
+}
+
+/**
+ * Automatically center-crops and resizes an uploaded image to match the exact
+ * container ratio so albums and cards never stretch or change size.
+ * Falls back to the original file if the browser cannot decode it (e.g. HEIC).
+ */
+export async function normalizeImageForUpload(
+  file: File,
+  preset: ImagePreset
+): Promise<File> {
+  if (!file.type.startsWith("image/") || file.type === "image/gif") {
+    return file;
+  }
+
+  try {
+    const img = await loadImage(file);
+    const srcW = img.naturalWidth || img.width;
+    const srcH = img.naturalHeight || img.height;
+    if (!srcW || !srcH) return file;
+
+    const { width: targetW, height: targetH, focalY } = PRESETS[preset];
+    const targetRatio = targetW / targetH;
+    const srcRatio = srcW / srcH;
+
+    let cropX = 0;
+    let cropY = 0;
+    let cropW = srcW;
+    let cropH = srcH;
+
+    if (srcRatio > targetRatio) {
+      // Source is wider than target -> crop left & right evenly
+      cropW = srcH * targetRatio;
+      cropX = (srcW - cropW) / 2;
+    } else if (srcRatio < targetRatio) {
+      // Source is taller than target -> crop top & bottom using focalY bias
+      cropH = srcW / targetRatio;
+      cropY = Math.max(0, Math.min(srcH - cropH, (srcH - cropH) * focalY));
+    }
+
+    const canvas = document.createElement("canvas");
+    canvas.width = targetW;
+    canvas.height = targetH;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return file;
+
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(img, cropX, cropY, cropW, cropH, 0, 0, targetW, targetH);
+
+    const blob = await new Promise<Blob | null>((resolve) =>
+      canvas.toBlob((b) => resolve(b), "image/jpeg", 0.88)
+    );
+    if (!blob) return file;
+
+    const baseName = file.name.replace(/\.[^.]+$/, "");
+    return new File([blob], `${baseName}.jpg`, {
+      type: "image/jpeg",
+      lastModified: Date.now(),
+    });
+  } catch {
+    // Graceful fallback if browser cannot decode the image format
+    return file;
+  }
+}
