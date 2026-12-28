@@ -34,6 +34,50 @@ interface SpecRow {
   value: string;
 }
 
+const DEFAULT_SPEC_KEYS = [
+  "year",
+  "mileage",
+  "brakes",
+  "papers",
+  "Condition",
+  "tax_token",
+  "Name_Transfer",
+];
+
+function mergeWithDefaultSpecs(existing: SpecRow[]): SpecRow[] {
+  const byLower = new Map<string, SpecRow>();
+  for (const row of existing) {
+    const k = row.key.trim();
+    if (!k) continue;
+    byLower.set(k.toLowerCase(), { key: k, value: row.value });
+  }
+
+  const result: SpecRow[] = [];
+  const used = new Set<string>();
+
+  for (const defKey of DEFAULT_SPEC_KEYS) {
+    const lower = defKey.toLowerCase();
+    const match = byLower.get(lower);
+    if (match) {
+      result.push({ key: defKey, value: match.value });
+      used.add(lower);
+    } else {
+      result.push({ key: defKey, value: "" });
+    }
+  }
+
+  // Keep any additional custom specs the bike already had
+  for (const row of existing) {
+    const lower = row.key.trim().toLowerCase();
+    if (lower && !used.has(lower)) {
+      result.push(row);
+      used.add(lower);
+    }
+  }
+
+  return result;
+}
+
 /** Compact position input: typing e.g. 3 into item #7 inserts it at #3 and shifts #3→#4, #4→#5... */
 function PositionInput({
   position,
@@ -127,7 +171,7 @@ function emptyForm(brands: BrandWithBikes[]): BikeFormState {
     stock_quantity: "1",
     status: "Available",
     description: "",
-    specs: [],
+    specs: DEFAULT_SPEC_KEYS.map((key) => ({ key, value: "" })),
     imagesText: "",
     videosText: "",
   };
@@ -146,7 +190,7 @@ function bikeToForm(bike: MotorcycleWithMedia): BikeFormState {
       bike.stock_quantity !== null ? String(bike.stock_quantity) : "1",
     status: bike.status,
     description: bike.description ?? "",
-    specs: parseSpecRows(bike.specifications),
+    specs: mergeWithDefaultSpecs(parseSpecRows(bike.specifications)),
     imagesText: bike.images.join("\n"),
     videosText: bike.videos.join("\n"),
   };
