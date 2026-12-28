@@ -23,105 +23,136 @@ body {
   font-family: var(--font-sans);
 }
 
-/* Soft & clean elevation shadow system */
+/* 3D floating elevation shadow system (clearly casts onto beach background in both light & dark modes) */
 @layer utilities {
   .elev-card-light {
     box-shadow:
-      0 6px 20px -4px rgba(15, 23, 42, 0.14),
-      0 2px 6px -1px rgba(15, 23, 42, 0.08);
+      0 14px 28px -6px rgba(10, 20, 35, 0.38),
+      0 6px 12px -3px rgba(10, 20, 35, 0.26),
+      inset 0 1px 0 rgba(255, 255, 255, 0.88);
   }
   .elev-card-light:hover {
     box-shadow:
-      0 12px 28px -6px rgba(15, 23, 42, 0.20),
-      0 4px 10px -2px rgba(15, 23, 42, 0.10);
+      0 22px 40px -8px rgba(10, 20, 35, 0.48),
+      0 10px 18px -4px rgba(10, 20, 35, 0.32),
+      inset 0 1px 0 rgba(255, 255, 255, 0.95);
   }
 
   .elev-card-dark {
     box-shadow:
-      0 8px 24px -4px rgba(0, 0, 0, 0.50),
-      0 2px 8px -1px rgba(0, 0, 0, 0.30);
+      0 16px 34px -6px rgba(0, 0, 0, 0.80),
+      0 6px 14px -3px rgba(0, 0, 0, 0.58),
+      inset 0 1px 0 rgba(255, 255, 255, 0.12);
   }
   .elev-card-dark:hover {
     box-shadow:
-      0 14px 32px -6px rgba(0, 0, 0, 0.62),
-      0 4px 12px -2px rgba(0, 0, 0, 0.38);
+      0 24px 46px -8px rgba(0, 0, 0, 0.90),
+      0 10px 20px -4px rgba(0, 0, 0, 0.68),
+      inset 0 1px 0 rgba(255, 255, 255, 0.18);
   }
 
   .elev-surface-light {
     box-shadow:
-      0 6px 20px -4px rgba(15, 23, 42, 0.13),
-      0 2px 6px -1px rgba(15, 23, 42, 0.07);
+      0 12px 26px -5px rgba(10, 20, 35, 0.34),
+      0 5px 10px -2px rgba(10, 20, 35, 0.22),
+      inset 0 1px 0 rgba(255, 255, 255, 0.90);
   }
 
   .elev-surface-dark {
     box-shadow:
-      0 8px 24px -4px rgba(0, 0, 0, 0.48),
-      0 2px 8px -1px rgba(0, 0, 0, 0.28);
+      0 14px 30px -5px rgba(0, 0, 0, 0.76),
+      0 5px 12px -2px rgba(0, 0, 0, 0.54),
+      inset 0 1px 0 rgba(255, 255, 255, 0.12);
   }
 
   .elev-hero {
     box-shadow:
-      0 12px 30px -6px rgba(0, 0, 0, 0.38),
-      0 4px 12px -2px rgba(0, 0, 0, 0.22);
+      0 22px 44px -10px rgba(0, 0, 0, 0.60),
+      0 10px 20px -5px rgba(0, 0, 0, 0.40),
+      0 3px 6px rgba(0, 0, 0, 0.24);
   }
   .elev-hero:hover {
     box-shadow:
-      0 18px 40px -8px rgba(0, 0, 0, 0.48),
-      0 6px 16px -3px rgba(0, 0, 0, 0.28);
+      0 30px 58px -12px rgba(0, 0, 0, 0.72),
+      0 14px 28px -6px rgba(0, 0, 0, 0.48),
+      0 4px 8px rgba(0, 0, 0, 0.28);
   }
 
   .elev-btn-light {
     box-shadow:
-      0 3px 10px -2px rgba(15, 23, 42, 0.14),
-      0 1px 3px rgba(15, 23, 42, 0.08);
+      0 8px 18px -3px rgba(10, 20, 35, 0.34),
+      0 3px 7px -1px rgba(10, 20, 35, 0.22),
+      inset 0 1px 0 rgba(255, 255, 255, 0.92);
   }
   .elev-btn-light:hover {
     box-shadow:
-      0 6px 16px -3px rgba(15, 23, 42, 0.19),
-      0 2px 5px rgba(15, 23, 42, 0.10);
+      0 13px 24px -4px rgba(10, 20, 35, 0.44),
+      0 5px 10px -2px rgba(10, 20, 35, 0.28),
+      inset 0 1px 0 rgba(255, 255, 255, 0.96);
+  }
+  .elev-btn-light:active {
+    box-shadow:
+      0 3px 8px -1px rgba(10, 20, 35, 0.28),
+      0 1px 3px rgba(10, 20, 35, 0.20);
   }
 
   .elev-btn-dark {
     box-shadow:
-      0 4px 12px -2px rgba(0, 0, 0, 0.44),
-      0 1px 4px rgba(0, 0, 0, 0.28);
+      0 10px 22px -3px rgba(0, 0, 0, 0.74),
+      0 4px 8px -1px rgba(0, 0, 0, 0.52),
+      inset 0 1px 0 rgba(255, 255, 255, 0.14);
   }
   .elev-btn-dark:hover {
     box-shadow:
-      0 7px 18px -3px rgba(0, 0, 0, 0.56),
-      0 2px 6px rgba(0, 0, 0, 0.34);
+      0 15px 28px -4px rgba(0, 0, 0, 0.86),
+      0 6px 12px -2px rgba(0, 0, 0, 0.62),
+      inset 0 1px 0 rgba(255, 255, 255, 0.20);
+  }
+  .elev-btn-dark:active {
+    box-shadow:
+      0 3px 8px -1px rgba(0, 0, 0, 0.65),
+      0 1px 3px rgba(0, 0, 0, 0.50);
   }
 
   .elev-primary {
     box-shadow:
-      0 6px 18px -3px rgba(0, 149, 246, 0.38),
-      0 2px 6px -1px rgba(0, 0, 0, 0.16);
+      0 10px 24px -4px rgba(0, 149, 246, 0.55),
+      0 5px 12px -2px rgba(0, 0, 0, 0.34),
+      inset 0 1px 0 rgba(255, 255, 255, 0.35);
   }
   .elev-primary:hover {
     box-shadow:
-      0 9px 24px -4px rgba(0, 149, 246, 0.48),
-      0 3px 8px -1px rgba(0, 0, 0, 0.20);
+      0 15px 30px -4px rgba(0, 149, 246, 0.68),
+      0 8px 16px -3px rgba(0, 0, 0, 0.40),
+      inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  }
+  .elev-primary:active {
+    box-shadow:
+      0 4px 10px -2px rgba(0, 149, 246, 0.45),
+      0 2px 5px rgba(0, 0, 0, 0.28);
   }
 
   .elev-input-light {
     box-shadow:
-      0 3px 12px -2px rgba(15, 23, 42, 0.11),
-      0 1px 3px rgba(15, 23, 42, 0.06);
+      0 10px 22px -4px rgba(10, 20, 35, 0.30),
+      0 4px 8px -2px rgba(10, 20, 35, 0.20),
+      inset 0 1px 0 rgba(255, 255, 255, 0.92);
   }
   .elev-input-light:focus {
     box-shadow:
-      0 5px 16px -2px rgba(0, 149, 246, 0.20),
-      0 2px 6px rgba(15, 23, 42, 0.08);
+      0 14px 28px -4px rgba(0, 149, 246, 0.34),
+      0 5px 12px -2px rgba(10, 20, 35, 0.26);
   }
 
   .elev-input-dark {
     box-shadow:
-      0 4px 14px -2px rgba(0, 0, 0, 0.40),
-      0 1px 4px rgba(0, 0, 0, 0.24);
+      0 10px 24px -4px rgba(0, 0, 0, 0.72),
+      0 4px 10px -2px rgba(0, 0, 0, 0.52),
+      inset 0 1px 0 rgba(255, 255, 255, 0.10);
   }
   .elev-input-dark:focus {
     box-shadow:
-      0 6px 18px -2px rgba(0, 149, 246, 0.28),
-      0 2px 6px rgba(0, 0, 0, 0.30);
+      0 14px 30px -4px rgba(0, 149, 246, 0.38),
+      0 6px 14px -2px rgba(0, 0, 0, 0.64);
   }
 }
