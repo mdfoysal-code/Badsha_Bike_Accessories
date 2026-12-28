@@ -463,6 +463,32 @@ export default function Home() {
         />
       </div>
 
+      {/* Floating Fixed Menu Button — always follows user while scrolling */}
+      <button
+        type="button"
+        onClick={() => setMenuOpen(true)}
+        aria-label="Open menu"
+        className={`fixed left-3 top-3.5 z-40 flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl border backdrop-blur-md transition-all duration-200 hover:-translate-y-[1px] active:translate-y-0 sm:left-5 sm:top-4 sm:h-11 sm:w-11 ${
+          isDark
+            ? "elev-btn-dark border-[#2e2e2e] bg-black/80 text-white hover:bg-[#262626]"
+            : "elev-btn-light border-[#dbdbdb] bg-white/95 text-[#000000] hover:bg-[#efefef]"
+        }`}
+      >
+        <svg
+          className="h-5 w-5"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+          strokeWidth={2.4}
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            d="M4 6h16M4 12h16M4 18h16"
+          />
+        </svg>
+      </button>
+
       {/* Top Header (Matches PDF Page 1) - lightly blurred beach seamlessly fading into unblurred beach */}
       <header className="sticky top-0 z-20 transition-colors duration-300">
         <div
@@ -480,33 +506,8 @@ export default function Home() {
         />
         <div className="mx-auto max-w-7xl px-4 py-3 sm:px-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            {/* Menu Hamburger + Brand Logo + Wordmark */}
-            <div className="flex min-w-0 items-center gap-2.5">
-              <button
-                type="button"
-                onClick={() => setMenuOpen(true)}
-                aria-label="Open menu"
-                className={`flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-xl border transition-all duration-200 hover:-translate-y-[1px] active:translate-y-0 ${
-                  isDark
-                    ? "elev-btn-dark border-[#262626] bg-[#1a1a1a] text-white hover:bg-[#262626]"
-                    : "elev-btn-light border-[#dbdbdb] bg-white/95 text-[#000000] hover:bg-[#efefef]"
-                }`}
-              >
-                <svg
-                  className="h-5 w-5"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  strokeWidth={2.4}
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M4 6h16M4 12h16M4 18h16"
-                  />
-                </svg>
-              </button>
-
+            {/* Brand Logo + Wordmark (left padding reserves space for fixed menu button) */}
+            <div className="flex min-w-0 items-center gap-2.5 pl-12 sm:pl-14">
               <button
                 type="button"
                 onClick={() => {
@@ -522,11 +523,11 @@ export default function Home() {
                     : "shadow-[-4px_-7px_14px_0px_rgba(255,255,255,0.48)]"
                 }`}
               >
-                <span className="flex h-full w-full items-center justify-center overflow-hidden rounded-full bg-black">
+                <span className="flex h-full w-full items-center justify-center overflow-hidden rounded-full bg-[#a8102a]">
                   <img
                     src="/logo-badsha.png"
                     alt="Badsha Bike Accessories Logo"
-                    className="h-full w-full object-contain p-1"
+                    className="h-full w-full object-contain p-1.5"
                   />
                 </span>
               </span>
@@ -661,7 +662,18 @@ export default function Home() {
               onClick={openAbout}
               className={pillClass}
             >
-              {t.about}
+              <svg
+                className="h-4 w-4 shrink-0 text-[#0095f6]"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                strokeWidth={2.2}
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="12" r="9" />
+                <path strokeLinecap="round" d="M12 11v5m0-8h.01" />
+              </svg>
+              <span>{t.about}</span>
             </button>
             <a
               href={FACEBOOK_URL}
@@ -669,7 +681,15 @@ export default function Home() {
               rel="noopener noreferrer"
               className={pillClass}
             >
-              Facebook
+              <svg
+                className="h-4 w-4 shrink-0 text-[#1877F2]"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+                aria-hidden="true"
+              >
+                <path d="M22 12c0-5.52-4.48-10-10-10S2 6.48 2 12c0 4.99 3.66 9.13 8.44 9.88v-6.99H7.9v-2.89h2.54V9.8c0-2.51 1.49-3.89 3.78-3.89 1.09 0 2.24.2 2.24.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56v1.87h2.78l-.44 2.89h-2.34v6.99C18.34 21.13 22 16.99 22 12z" />
+              </svg>
+              <span>Facebook</span>
             </a>
             <a
               href={INSTAGRAM_URL}
@@ -677,7 +697,15 @@ export default function Home() {
               rel="noopener noreferrer"
               className={pillClass}
             >
-              Instagram
+              <svg
+                className="h-4 w-4 shrink-0 text-[#E4405F]"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+                aria-hidden="true"
+              >
+                <path d="M7.75 2h8.5A5.75 5.75 0 0122 7.75v8.5A5.75 5.75 0 0116.25 22h-8.5A5.75 5.75 0 012 16.25v-8.5A5.75 5.75 0 017.75 2zm0 1.8A3.95 3.95 0 003.8 7.75v8.5a3.95 3.95 0 003.95 3.95h8.5a3.95 3.95 0 003.95-3.95v-8.5a3.95 3.95 0 00-3.95-3.95h-8.5zm9.4 1.65a1.15 1.15 0 110 2.3 1.15 1.15 0 010-2.3zM12 7a5 5 0 110 10 5 5 0 010-10zm0 1.8A3.2 3.2 0 1015.2 12 3.2 3.2 0 0012 8.8z" />
+              </svg>
+              <span>Instagram</span>
             </a>
             <a
               href={WHATSAPP_URL}
@@ -724,7 +752,15 @@ export default function Home() {
               href={`tel:${PHONE_NUMBER.replace(/\s|-/g, "")}`}
               className={pillClass}
             >
-              Phone
+              <svg
+                className="h-4 w-4 shrink-0 text-[#0ea5e9]"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+                aria-hidden="true"
+              >
+                <path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 011 1V20a1 1 0 01-1 1C10.61 21 3 13.39 3 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.46.57 3.58a1 1 0 01-.25 1.01l-2.2 2.2z" />
+              </svg>
+              <span>Phone</span>
             </a>
             <a
               href={MAP_URL}
@@ -732,7 +768,15 @@ export default function Home() {
               rel="noopener noreferrer"
               className={pillClass}
             >
-              {isBangla ? "ম্যাপ" : "Map"}
+              <svg
+                className="h-4 w-4 shrink-0 text-[#EA4335]"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+                aria-hidden="true"
+              >
+                <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 110-5 2.5 2.5 0 010 5z" />
+              </svg>
+              <span>{isBangla ? "ম্যাপ" : "Map"}</span>
             </a>
           </nav>
         </div>

@@ -946,11 +946,11 @@ export default function AdminPage() {
         <div className="elev-surface-dark w-full max-w-sm rounded-2xl border border-[#262626] bg-[#121212] p-6">
           <div className="mb-5 flex items-center gap-3">
             <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-tr from-[#feda75] via-[#d62976] to-[#4f5bd5] p-[2px] shadow-md">
-              <span className="flex h-full w-full items-center justify-center overflow-hidden rounded-full bg-black">
+              <span className="flex h-full w-full items-center justify-center overflow-hidden rounded-full bg-[#a8102a]">
                 <img
                   src="/logo-badsha.png"
                   alt="Badsha Logo"
-                  className="h-full w-full object-contain p-1"
+                  className="h-full w-full object-contain p-1.5"
                 />
               </span>
             </span>
@@ -1082,11 +1082,11 @@ export default function AdminPage() {
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-2.5">
             <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-tr from-[#feda75] via-[#d62976] to-[#4f5bd5] p-[2px]">
-              <span className="flex h-full w-full items-center justify-center overflow-hidden rounded-full bg-black">
+              <span className="flex h-full w-full items-center justify-center overflow-hidden rounded-full bg-[#a8102a]">
                 <img
                   src="/logo-badsha.png"
                   alt="Logo"
-                  className="h-full w-full object-contain p-0.5"
+                  className="h-full w-full object-contain p-1"
                 />
               </span>
             </span>
