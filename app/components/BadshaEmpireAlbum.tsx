@@ -54,7 +54,7 @@ function MagazinePageFace({
               }
             }}
             aria-label={`Zoom ${item.title}`}
-            className="group relative h-[240px] w-full shrink-0 cursor-zoom-in overflow-hidden rounded-lg bg-[#e8e6df] shadow-[0_6px_18px_-4px_rgba(0,0,0,0.18),inset_0_0_0_1px_rgba(0,0,0,0.06)] sm:h-[310px] md:h-[380px]"
+            className="group relative h-[185px] w-full shrink-0 cursor-zoom-in overflow-hidden rounded-lg bg-[#e8e6df] shadow-[0_6px_18px_-4px_rgba(0,0,0,0.18),inset_0_0_0_1px_rgba(0,0,0,0.06)] sm:h-[310px] md:h-[380px]"
           >
             <SmartImage
               src={item.photo_url}
@@ -174,10 +174,10 @@ export default function BadshaEmpireAlbum({
   }));
 
   return (
-    <div className="mx-auto w-full max-w-[440px] sm:max-w-[580px] md:max-w-[700px]">
+    <div className="mx-auto w-full max-w-[320px] sm:max-w-[580px] md:max-w-[700px]">
       {/* Strictly Fixed-Size Rolled-Spine Magazine Book with Instagram-style live side-by-side page swipe */}
       <div
-        className={`relative mx-auto flex h-[560px] w-full items-stretch rounded-l-[16px] rounded-r-[5px] sm:h-[660px] md:h-[760px] ${
+        className={`relative mx-auto flex h-[430px] w-full items-stretch rounded-l-[16px] rounded-r-[5px] sm:h-[660px] md:h-[760px] ${
           isDark
             ? "shadow-[-9px_-16px_32px_0px_rgba(0,0,0,0.66),-3px_-6px_14px_0px_rgba(0,0,0,0.45)]"
             : "shadow-[-8px_-14px_24px_0px_rgba(255,255,255,0.46),-3px_-6px_12px_0px_rgba(255,255,255,0.32),0_2px_8px_rgba(0,0,0,0.10)]"
@@ -188,7 +188,7 @@ export default function BadshaEmpireAlbum({
           aria-hidden="true"
           onClick={() => canPrev && goToPage(safeIndex - 1)}
           title={canPrev ? (isBangla ? "আগের পাতা" : "Previous page") : undefined}
-          className={`relative z-30 w-10 shrink-0 rounded-l-[16px] rounded-r-[4px] sm:w-14 md:w-16 ${
+          className={`relative z-30 w-8 shrink-0 rounded-l-[16px] rounded-r-[4px] sm:w-14 md:w-16 ${
             canPrev ? "cursor-pointer" : ""
           }`}
           style={{
