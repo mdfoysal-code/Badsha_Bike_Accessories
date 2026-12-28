@@ -161,8 +161,8 @@ export default function HappyCustomersBook({
         <div
           className={`relative w-[260px] rotate-[4deg] rounded-[4px] bg-white p-3 pb-11 text-center sm:w-[300px] sm:p-4 sm:pb-12 ${
             isDark
-              ? "shadow-[8px_14px_28px_0px_rgba(0,0,0,0.62)]"
-              : "shadow-[7px_12px_22px_0px_rgba(255,255,255,0.46),2px_4px_10px_0px_rgba(0,0,0,0.10)]"
+              ? "shadow-[-8px_-14px_28px_0px_rgba(0,0,0,0.62)]"
+              : "shadow-[-7px_-12px_22px_0px_rgba(255,255,255,0.46),-2px_-4px_10px_0px_rgba(0,0,0,0.10)]"
           }`}
         >
           <WashiTape mirrored={false} />
@@ -246,11 +246,11 @@ export default function HappyCustomersBook({
               className={`absolute w-[300px] rounded-[5px] bg-white p-3.5 pb-12 sm:w-[390px] sm:p-4 sm:pb-14 md:w-[440px] md:p-5 md:pb-16 ${
                 isTop
                   ? isDark
-                    ? "shadow-[9px_16px_32px_0px_rgba(0,0,0,0.68),3px_6px_12px_0px_rgba(0,0,0,0.45)]"
-                    : "shadow-[8px_13px_24px_0px_rgba(255,255,255,0.46),3px_5px_12px_0px_rgba(255,255,255,0.32),0_2px_6px_rgba(0,0,0,0.10)]"
+                    ? "shadow-[-9px_-16px_32px_0px_rgba(0,0,0,0.68),-3px_-6px_12px_0px_rgba(0,0,0,0.45)]"
+                    : "shadow-[-8px_-13px_24px_0px_rgba(255,255,255,0.46),-3px_-5px_12px_0px_rgba(255,255,255,0.32),0_2px_6px_rgba(0,0,0,0.10)]"
                   : isDark
-                    ? "shadow-[6px_10px_22px_0px_rgba(0,0,0,0.52)]"
-                    : "shadow-[5px_9px_18px_0px_rgba(255,255,255,0.32),0_2px_5px_rgba(0,0,0,0.08)]"
+                    ? "shadow-[-6px_-10px_22px_0px_rgba(0,0,0,0.52)]"
+                    : "shadow-[-5px_-9px_18px_0px_rgba(255,255,255,0.32),0_2px_5px_rgba(0,0,0,0.08)]"
               }`}
             >
               {/* Mirrored Washi Tape */}

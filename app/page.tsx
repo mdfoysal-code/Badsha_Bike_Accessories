@@ -411,8 +411,8 @@ export default function Home() {
               <span
                 className={`flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-tr from-[#feda75] via-[#d62976] to-[#4f5bd5] p-[2px] sm:h-14 sm:w-14 ${
                   isDark
-                    ? "shadow-[4px_8px_16px_0px_rgba(0,0,0,0.62)]"
-                    : "shadow-[4px_7px_14px_0px_rgba(255,255,255,0.48)]"
+                    ? "shadow-[-4px_-8px_16px_0px_rgba(0,0,0,0.62)]"
+                    : "shadow-[-4px_-7px_14px_0px_rgba(255,255,255,0.48)]"
                 }`}
               >
                 <span className="flex h-full w-full items-center justify-center overflow-hidden rounded-full bg-black">
@@ -546,7 +546,7 @@ export default function Home() {
           {/* Action / Social Row (PDF Page 1: About | Facebook | Instagram | WhatsApp | Gmail | Phone) */}
           <nav
             aria-label="Quick links"
-            className="mt-1 flex items-center gap-2.5 overflow-x-auto px-1 pb-4 pt-2 -mx-1 -mb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            className="mt-0 flex items-center gap-2.5 overflow-x-auto px-3 pb-3 pt-4 -mx-3 -mb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           >
             <button
               type="button"

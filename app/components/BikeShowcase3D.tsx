@@ -206,11 +206,11 @@ export default function BikeShowcase3D({
                   className={`group absolute left-1/2 top-[46%] h-[270px] w-[245px] cursor-pointer overflow-hidden rounded-2xl border bg-[#0b0f13] text-left transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] sm:h-[345px] sm:w-[315px] md:h-[400px] md:w-[365px] ${
                     isCenter
                       ? isDark
-                        ? "border-white/35 shadow-[10px_18px_36px_0px_rgba(0,0,0,0.75),4px_8px_16px_0px_rgba(0,0,0,0.52)]"
-                        : "border-white/65 shadow-[10px_16px_32px_0px_rgba(255,255,255,0.72),4px_7px_16px_0px_rgba(255,255,255,0.52)]"
+                        ? "border-white/35 shadow-[-10px_-18px_36px_0px_rgba(0,0,0,0.75),-4px_-8px_16px_0px_rgba(0,0,0,0.52)]"
+                        : "border-white/65 shadow-[-10px_-16px_32px_0px_rgba(255,255,255,0.72),-4px_-7px_16px_0px_rgba(255,255,255,0.52)]"
                       : isDark
-                        ? "border-white/15 shadow-[6px_10px_22px_0px_rgba(0,0,0,0.55)] hover:border-white/30"
-                        : "border-white/40 shadow-[7px_12px_24px_0px_rgba(255,255,255,0.50)] hover:border-white/60"
+                        ? "border-white/15 shadow-[-6px_-10px_22px_0px_rgba(0,0,0,0.55)] hover:border-white/30"
+                        : "border-white/40 shadow-[-7px_-12px_24px_0px_rgba(255,255,255,0.50)] hover:border-white/60"
                   }`}
                   style={{
                     transform: `translate3d(-50%, -50%, ${tz}px) translateX(${tx}%) rotateY(${ry}deg) rotateX(${rx}deg) scale(${scale})`,
@@ -310,8 +310,8 @@ export default function BikeShowcase3D({
           key={activeBike.id}
           className={`relative z-30 mx-auto mt-3 max-w-2xl rounded-2xl border p-3.5 backdrop-blur-sm sm:p-4 ${
             isDark
-              ? "border-white/20 bg-black/55 shadow-[8px_14px_28px_0px_rgba(0,0,0,0.68),3px_6px_12px_0px_rgba(0,0,0,0.48)]"
-              : "border-white/55 bg-black/55 shadow-[8px_14px_28px_0px_rgba(255,255,255,0.70),3px_6px_14px_0px_rgba(255,255,255,0.50)]"
+              ? "border-white/20 bg-black/55 shadow-[-8px_-14px_28px_0px_rgba(0,0,0,0.68),-3px_-6px_12px_0px_rgba(0,0,0,0.48)]"
+              : "border-white/55 bg-black/55 shadow-[-8px_-14px_28px_0px_rgba(255,255,255,0.70),-3px_-6px_14px_0px_rgba(255,255,255,0.50)]"
           }`}
         >
           <div className="flex min-w-0 items-center gap-3">
