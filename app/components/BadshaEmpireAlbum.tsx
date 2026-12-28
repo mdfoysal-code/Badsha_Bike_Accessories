@@ -60,13 +60,13 @@ function MagazinePageFace({
               }
             }}
             aria-label={`Zoom ${item.title}`}
-            className="group relative aspect-[4/3] w-full shrink-0 cursor-zoom-in overflow-hidden rounded-lg bg-[#e8e6df] shadow-[0_6px_18px_-4px_rgba(0,0,0,0.18),inset_0_0_0_1px_rgba(0,0,0,0.06)] sm:aspect-[16/11]"
+            className="group relative aspect-[4/3] w-full shrink-0 cursor-zoom-in overflow-hidden rounded-lg bg-[#e8e6df] shadow-[0_6px_18px_-4px_rgba(0,0,0,0.18),inset_0_0_0_1px_rgba(0,0,0,0.06)]"
           >
             <SmartImage
               src={item.photo_url}
               alt={item.title}
               priority
-              sizes="(max-width: 768px) 88vw, 660px"
+              sizes="(max-width: 640px) 88vw, 420px"
               className="object-cover object-center transition-transform duration-500 group-hover:scale-[1.03]"
             />
 
@@ -117,11 +117,11 @@ function MagazinePageFace({
             </div>
 
             {/* Clean Editorial Page Footer */}
-            <div className="mt-3 flex items-center justify-between border-t border-black/10 pt-2.5 text-[11px] tracking-[0.14em] text-neutral-500">
-              <span className="font-semibold uppercase">
+            <div className="mt-3 flex items-center justify-between gap-2 border-t border-black/10 pt-2.5 text-[11px] tracking-[0.14em] text-neutral-500">
+              <span className="truncate font-semibold uppercase">
                 History of Badsha Empire
               </span>
-              <span className="font-mono font-bold text-neutral-600">
+              <span className="shrink-0 whitespace-nowrap font-mono font-bold text-neutral-600">
                 {formatPage(pageNum)} / {formatPage(totalPages)}
               </span>
             </div>
@@ -243,8 +243,8 @@ export default function BadshaEmpireAlbum({
   }));
 
   return (
-    <div className="mx-auto w-full max-w-3xl">
-      {/* Large Rolled-Spine Single-Page Magazine Book */}
+    <div className="mx-auto w-full max-w-[440px]">
+      {/* Tall Portrait Rolled-Spine Single-Page Magazine Book (consistent on mobile & web) */}
       <div
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
@@ -256,7 +256,7 @@ export default function BadshaEmpireAlbum({
           aria-hidden="true"
           onClick={() => canPrev && triggerFlip("prev")}
           title={canPrev ? (isBangla ? "আগের পাতা" : "Previous page") : undefined}
-          className={`relative z-30 w-10 shrink-0 rounded-l-[16px] rounded-r-[4px] sm:w-16 md:w-20 ${
+          className={`relative z-30 w-10 shrink-0 rounded-l-[16px] rounded-r-[4px] sm:w-12 ${
             canPrev ? "cursor-pointer" : ""
           }`}
           style={{
@@ -268,11 +268,11 @@ export default function BadshaEmpireAlbum({
         />
 
         {/* Right Main Flat White Page + Stacked Right Edges */}
-        <div className="relative min-h-[500px] flex-1 rounded-r-[5px] bg-white pr-[7px] sm:min-h-[620px] sm:pr-[10px]">
+        <div className="relative min-h-[540px] flex-1 rounded-r-[5px] bg-white pr-[7px] sm:min-h-[610px] sm:pr-[9px]">
           {/* Stacked paper edge lines on far right */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-y-[2px] right-0 w-[7px] rounded-r-[4px] sm:w-[10px]"
+            className="pointer-events-none absolute inset-y-[2px] right-0 w-[7px] rounded-r-[4px] sm:w-[9px]"
             style={{
               backgroundImage:
                 "repeating-linear-gradient(to right, #e7e6e1 0px, #ffffff 1px, #d1d0cb 2px, #f6f5f2 3px)",
@@ -280,7 +280,7 @@ export default function BadshaEmpireAlbum({
           />
 
           {/* Underlying Static Page */}
-          <div className="relative h-full min-h-[500px] w-full overflow-hidden rounded-r-[3px] sm:min-h-[620px]">
+          <div className="relative h-full min-h-[540px] w-full overflow-hidden rounded-r-[3px] sm:min-h-[610px]">
             <MagazinePageFace
               item={baseItem}
               pageNum={baseIdx + 1}
