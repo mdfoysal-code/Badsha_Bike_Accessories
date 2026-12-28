@@ -78,12 +78,12 @@ export function SideMenuDrawer({
           }`}
         >
           <div className="flex min-w-0 items-center gap-2.5">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-tr from-[#feda75] via-[#d62976] to-[#4f5bd5] p-[2px]">
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-tr from-[#feda75] via-[#d62976] to-[#4f5bd5] p-[2px]">
               <span className="flex h-full w-full items-center justify-center overflow-hidden rounded-full bg-[#a8102a]">
                 <img
                   src="/logo-badsha.png"
                   alt="Badsha Logo"
-                  className="h-full w-full object-contain p-1"
+                  className="h-full w-full scale-110 object-contain p-0.5"
                 />
               </span>
             </span>
@@ -121,7 +121,7 @@ export function SideMenuDrawer({
             }}
             className={menuItemClass}
           >
-            <span>🏍️ {isBangla ? "সেকেন্ড-হ্যান্ড বাইক" : "Second Hand Bike"}</span>
+            <span>{isBangla ? "সেকেন্ড-হ্যান্ড বাইক" : "Second Hand Bike"}</span>
             <span className="opacity-45">›</span>
           </button>
 
@@ -133,7 +133,7 @@ export function SideMenuDrawer({
             }}
             className={menuItemClass}
           >
-            <span>⚙️ {isBangla ? "বাইক পার্টস" : "Bike Parts"}</span>
+            <span>{isBangla ? "বাইক পার্টস" : "Bike Parts"}</span>
             <span className="opacity-45">›</span>
           </button>
 
@@ -145,7 +145,7 @@ export function SideMenuDrawer({
             }}
             className={menuItemClass}
           >
-            <span>⚡ {isBangla ? "ইলেকট্রিক বাইক" : "Electric - Bike"}</span>
+            <span>{isBangla ? "ইলেকট্রিক বাইক" : "Electric - Bike"}</span>
             <span className="opacity-45">›</span>
           </button>
 
@@ -157,7 +157,7 @@ export function SideMenuDrawer({
             }}
             className={menuItemClass}
           >
-            <span>😊 {isBangla ? "হ্যাপি কাস্টমার অ্যালবাম" : "Happy Customers Album"}</span>
+            <span>{isBangla ? "হ্যাপি কাস্টমার অ্যালবাম" : "Happy Customers Album"}</span>
             <span className="opacity-45">›</span>
           </button>
 
@@ -169,7 +169,7 @@ export function SideMenuDrawer({
             }}
             className={menuItemClass}
           >
-            <span>👑 {isBangla ? 'বাদশা এম্পায়ারের ইতিহাস' : 'History of "Badsha Empire"'}</span>
+            <span>{isBangla ? 'বাদশা এম্পায়ারের ইতিহাস' : 'History of "Badsha Empire"'}</span>
             <span className="opacity-45">›</span>
           </button>
         </div>

@@ -408,8 +408,8 @@ export default function Home() {
       electricBike: "ইলেকট্রিক বাইক",
       bikeParts: "বাইক পার্টস",
       randomTitle: "র‍্যান্ডম উপলব্ধ বাইক",
-      happyCustomersTitle: "সন্তুষ্ট কাস্টমাররা 😊",
-      empireHistoryTitle: "বাদশা এম্পায়ারের ইতিহাস 👑",
+      happyCustomersTitle: "সন্তুষ্ট কাস্টমাররা",
+      empireHistoryTitle: "বাদশা এম্পায়ারের ইতিহাস 📖",
       back: "হোমে ফিরুন",
       loading: "লোড হচ্ছে...",
       empty: "এখনো কোনো বাইক যোগ করা হয়নি।",
@@ -427,8 +427,8 @@ export default function Home() {
       electricBike: "Electric-bike",
       bikeParts: "Bike parts",
       randomTitle: "Random Available bikes",
-      happyCustomersTitle: "Happy Customers 😊",
-      empireHistoryTitle: "History of Badsha Empire 👑",
+      happyCustomersTitle: "Happy Customers",
+      empireHistoryTitle: "History of Badsha Empire 📖",
       back: "Back to Home",
       loading: "Loading...",
       empty: "No bike posts in the database yet.",
@@ -517,7 +517,7 @@ export default function Home() {
                 className="flex min-w-0 cursor-pointer items-center gap-2.5 text-left"
               >
               <span
-                className={`flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-tr from-[#feda75] via-[#d62976] to-[#4f5bd5] p-[2px] sm:h-14 sm:w-14 ${
+                className={`flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-tr from-[#feda75] via-[#d62976] to-[#4f5bd5] p-[2px] sm:h-20 sm:w-20 ${
                   isDark
                     ? "shadow-[-4px_-8px_16px_0px_rgba(0,0,0,0.62)]"
                     : "shadow-[-4px_-7px_14px_0px_rgba(255,255,255,0.48)]"
@@ -527,7 +527,7 @@ export default function Home() {
                   <img
                     src="/logo-badsha.png"
                     alt="Badsha Bike Accessories Logo"
-                    className="h-full w-full object-contain p-1.5"
+                    className="h-full w-full scale-110 object-contain p-0.5"
                   />
                 </span>
               </span>
