@@ -129,6 +129,19 @@ export default function AdminPage() {
   const [formError, setFormError] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<number | null>(null);
 
+  // Booking edit modal state
+  const [editingBooking, setEditingBooking] = useState<BookingItem | null>(null);
+  const [bookingForm, setBookingForm] = useState({
+    customer_name: "",
+    phone_number: "",
+    email: "",
+    model_name: "",
+    price: "",
+  });
+  const [savingBooking, setSavingBooking] = useState(false);
+  const [bookingError, setBookingError] = useState<string | null>(null);
+  const [busyBookingId, setBusyBookingId] = useState<number | null>(null);
+
   const showToast = useCallback((type: "ok" | "err", text: string) => {
     setToast({ type, text });
     setTimeout(() => {
@@ -459,6 +472,91 @@ export default function AdminPage() {
       showToast("ok", `Deleted "${bike.model_name}".`);
     } finally {
       setBusyId(null);
+    }
+  }
+
+  function openEditBookingModal(b: BookingItem) {
+    setEditingBooking(b);
+    setBookingForm({
+      customer_name: b.customer_name,
+      phone_number: b.phone_number,
+      email: b.email ?? "",
+      model_name: b.model_name,
+      price: String(Number(b.price) || b.price),
+    });
+    setBookingError(null);
+  }
+
+  async function handleSaveBooking(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (!editingBooking) return;
+    setBookingError(null);
+
+    if (bookingForm.customer_name.trim().length < 2) {
+      setBookingError("Customer name is required.");
+      return;
+    }
+    if (bookingForm.phone_number.trim().length < 6) {
+      setBookingError("Valid phone number is required.");
+      return;
+    }
+
+    try {
+      setSavingBooking(true);
+      const res = await fetch(`/api/bookings/${editingBooking.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          customer_name: bookingForm.customer_name.trim(),
+          phone_number: bookingForm.phone_number.trim(),
+          email: bookingForm.email.trim() || null,
+          model_name: bookingForm.model_name.trim(),
+          price: Number(bookingForm.price),
+        }),
+      });
+      const json = await res.json();
+      if (res.status === 401) {
+        setAuthenticated(false);
+        setEditingBooking(null);
+        return;
+      }
+      if (!res.ok) {
+        setBookingError(json.error || "Failed to update booking.");
+        return;
+      }
+      setBookings((prev) =>
+        prev.map((item) => (item.id === editingBooking.id ? json.data : item))
+      );
+      setEditingBooking(null);
+      showToast("ok", "Booking updated!");
+    } catch {
+      setBookingError("Network error while updating booking.");
+    } finally {
+      setSavingBooking(false);
+    }
+  }
+
+  async function handleDeleteBooking(b: BookingItem) {
+    const ok = window.confirm(
+      `Delete booking #${b.id} (${b.customer_name} - ${b.model_name}) permanently?`
+    );
+    if (!ok) return;
+
+    try {
+      setBusyBookingId(b.id);
+      const res = await fetch(`/api/bookings/${b.id}`, { method: "DELETE" });
+      if (res.status === 401) {
+        setAuthenticated(false);
+        return;
+      }
+      if (!res.ok) {
+        showToast("err", "Failed to delete booking.");
+        return;
+      }
+      setBookings((prev) => prev.filter((item) => item.id !== b.id));
+      showToast("ok", `Deleted booking for "${b.customer_name}".`);
+    } finally {
+      setBusyBookingId(null);
     }
   }
 
@@ -869,12 +967,29 @@ export default function AdminPage() {
                     </p>
                   </div>
 
-                  <a
-                    href={`tel:${b.phone_number.replace(/\s|-/g, "")}`}
-                    className="elev-primary inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white transition hover:bg-emerald-500"
-                  >
-                    📞 {b.phone_number}
-                  </a>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <a
+                      href={`tel:${b.phone_number.replace(/\s|-/g, "")}`}
+                      className="elev-primary inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white transition hover:bg-emerald-500"
+                    >
+                      📞 {b.phone_number}
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => openEditBookingModal(b)}
+                      className="elev-primary cursor-pointer rounded-xl bg-[#0095f6] px-3 py-2 text-xs font-bold text-white transition hover:bg-[#1877f2]"
+                    >
+                      Edit
+                    </button>
+                    <button
+                      type="button"
+                      disabled={busyBookingId === b.id}
+                      onClick={() => handleDeleteBooking(b)}
+                      className="elev-btn-dark cursor-pointer rounded-xl border border-rose-500/30 bg-rose-500/15 px-3 py-2 text-xs font-bold text-rose-400 transition hover:bg-rose-500/25 disabled:opacity-50"
+                    >
+                      Delete
+                    </button>
+                  </div>
                 </div>
               ))
             )}
@@ -1256,6 +1371,153 @@ export default function AdminPage() {
                   : editingBike === "new"
                     ? "Add Bike"
                     : "Save Changes"}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* Edit Booking Modal */}
+      {editingBooking && (
+        <div
+          className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4"
+          role="dialog"
+          aria-modal="true"
+        >
+          <div
+            className="absolute inset-0 bg-black/75 backdrop-blur-sm"
+            onClick={() => !savingBooking && setEditingBooking(null)}
+          />
+
+          <form
+            onSubmit={handleSaveBooking}
+            className="relative z-10 flex w-full max-w-md flex-col overflow-hidden rounded-t-2xl border border-[#262626] bg-[#121212] text-white shadow-2xl sm:rounded-2xl"
+          >
+            <div className="flex items-center justify-between border-b border-[#262626] px-5 py-3.5">
+              <h2 className="text-base font-extrabold">
+                Edit Booking #{editingBooking.id}
+              </h2>
+              <button
+                type="button"
+                disabled={savingBooking}
+                onClick={() => setEditingBooking(null)}
+                className="elev-btn-dark flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-[#262626] text-white hover:bg-[#363636]"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="space-y-3.5 px-5 py-4">
+              <div>
+                <label className="mb-1 block text-xs font-bold uppercase text-white/65">
+                  Customer Name *
+                </label>
+                <input
+                  type="text"
+                  value={bookingForm.customer_name}
+                  onChange={(e) =>
+                    setBookingForm((p) => ({
+                      ...p,
+                      customer_name: e.target.value,
+                    }))
+                  }
+                  className={inputClass}
+                  required
+                />
+              </div>
+
+              <div>
+                <label className="mb-1 block text-xs font-bold uppercase text-white/65">
+                  Phone Number *
+                </label>
+                <input
+                  type="tel"
+                  value={bookingForm.phone_number}
+                  onChange={(e) =>
+                    setBookingForm((p) => ({
+                      ...p,
+                      phone_number: e.target.value,
+                    }))
+                  }
+                  className={inputClass}
+                  required
+                />
+              </div>
+
+              <div>
+                <label className="mb-1 block text-xs font-bold uppercase text-white/65">
+                  Email (optional)
+                </label>
+                <input
+                  type="email"
+                  value={bookingForm.email}
+                  onChange={(e) =>
+                    setBookingForm((p) => ({ ...p, email: e.target.value }))
+                  }
+                  placeholder="example@gmail.com"
+                  className={inputClass}
+                />
+              </div>
+
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div>
+                  <label className="mb-1 block text-xs font-bold uppercase text-white/65">
+                    Bike Model *
+                  </label>
+                  <input
+                    type="text"
+                    value={bookingForm.model_name}
+                    onChange={(e) =>
+                      setBookingForm((p) => ({
+                        ...p,
+                        model_name: e.target.value,
+                      }))
+                    }
+                    className={inputClass}
+                    required
+                  />
+                </div>
+
+                <div>
+                  <label className="mb-1 block text-xs font-bold uppercase text-white/65">
+                    Price (৳) *
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    step="any"
+                    value={bookingForm.price}
+                    onChange={(e) =>
+                      setBookingForm((p) => ({ ...p, price: e.target.value }))
+                    }
+                    className={inputClass}
+                    required
+                  />
+                </div>
+              </div>
+
+              {bookingError && (
+                <p className="rounded-lg bg-rose-500/15 px-3 py-2 text-xs font-semibold text-rose-400">
+                  {bookingError}
+                </p>
+              )}
+            </div>
+
+            <div className="flex items-center justify-end gap-2 border-t border-[#262626] bg-[#0d0d0d] px-5 py-3">
+              <button
+                type="button"
+                disabled={savingBooking}
+                onClick={() => setEditingBooking(null)}
+                className="elev-btn-dark cursor-pointer rounded-xl border border-[#262626] bg-[#1a1a1a] px-4 py-2 text-sm font-semibold text-white hover:bg-[#262626]"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={savingBooking}
+                className="elev-primary cursor-pointer rounded-xl bg-[#0095f6] px-5 py-2 text-sm font-bold text-white transition hover:bg-[#1877f2] disabled:opacity-60"
+              >
+                {savingBooking ? "Saving..." : "Save Changes"}
               </button>
             </div>
           </form>
