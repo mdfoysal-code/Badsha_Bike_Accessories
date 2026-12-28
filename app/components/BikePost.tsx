@@ -87,7 +87,7 @@ function BrandAvatar({
 
   return (
     <span
-      className={`flex ${size} shrink-0 items-center justify-center rounded-full bg-gradient-to-tr from-[#feda75] via-[#d62976] to-[#4f5bd5] p-[2px]`}
+      className={`flex ${size} shrink-0 items-center justify-center rounded-full bg-gradient-to-tr from-[#feda75] via-[#d62976] to-[#4f5bd5] p-[2px] shadow-sm`}
     >
       <span className="flex h-full w-full items-center justify-center overflow-hidden rounded-full bg-white">
         {!failed ? (
@@ -217,10 +217,10 @@ export default function BikePost({
   return (
     <>
       <article
-        className={`flex h-full flex-col overflow-hidden rounded-2xl border shadow-sm backdrop-blur-xl transition-colors duration-300 ${
+        className={`flex h-full flex-col overflow-hidden rounded-2xl border backdrop-blur-xl transition-all duration-300 hover:-translate-y-0.5 ${
           isDark
-            ? "border-[#262626] bg-black/85 text-[#f5f5f5]"
-            : "border-[#dbdbdb]/90 bg-white/95 text-[#000000]"
+            ? "elev-card-dark border-[#262626] bg-black/85 text-[#f5f5f5]"
+            : "elev-card-light border-[#dbdbdb]/90 bg-white/95 text-[#000000]"
         }`}
       >
         {/* Header: Brand logo DP + Model name + Brand name */}
@@ -299,7 +299,7 @@ export default function BikePost({
                         item.media_type === "video" ? "pb-14" : "pb-3"
                       }`}
                     >
-                      <span className="inline-block rounded-lg bg-black/55 px-3 py-1 text-lg font-extrabold tracking-tight text-white backdrop-blur-sm">
+                      <span className="inline-block rounded-lg bg-black/55 px-3 py-1 text-lg font-extrabold tracking-tight text-white shadow-md backdrop-blur-sm">
                         {price}
                       </span>
                     </div>
@@ -318,7 +318,7 @@ export default function BikePost({
                   type="button"
                   onClick={() => goToSlide(activeSlide - 1)}
                   aria-label="Previous media"
-                  className="absolute left-2.5 top-1/2 hidden h-8 w-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-black/60 text-white backdrop-blur-sm transition hover:bg-black/80 sm:flex"
+                  className="elev-btn-dark absolute left-2.5 top-1/2 hidden h-8 w-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-black/60 text-white backdrop-blur-sm transition hover:bg-black/80 sm:flex"
                 >
                   <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
@@ -330,7 +330,7 @@ export default function BikePost({
                   type="button"
                   onClick={() => goToSlide(activeSlide + 1)}
                   aria-label="Next media"
-                  className="absolute right-2.5 top-1/2 hidden h-8 w-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-black/60 text-white backdrop-blur-sm transition hover:bg-black/80 sm:flex"
+                  className="elev-btn-dark absolute right-2.5 top-1/2 hidden h-8 w-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-black/60 text-white backdrop-blur-sm transition hover:bg-black/80 sm:flex"
                 >
                   <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
@@ -396,7 +396,7 @@ export default function BikePost({
             onClick={() =>
               onOpenDetails ? onOpenDetails(bike) : setShowDetails(true)
             }
-            className="shrink-0 cursor-pointer rounded-lg bg-[#0095f6] px-4 py-1.5 text-sm font-semibold text-white transition hover:bg-[#1877f2]"
+            className="elev-primary shrink-0 cursor-pointer rounded-lg bg-[#0095f6] px-4 py-1.5 text-sm font-semibold text-white transition-all duration-200 hover:-translate-y-[1px] hover:bg-[#1877f2] active:translate-y-0"
           >
             {labels.details}
           </button>
@@ -448,8 +448,8 @@ export default function BikePost({
                 type="button"
                 onClick={() => setShowDetails(false)}
                 aria-label={labels.close}
-                className={`flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full transition ${
-                  isDark ? "bg-[#262626] hover:bg-[#363636]" : "bg-[#efefef] hover:bg-[#dbdbdb]"
+                className={`flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full transition-all duration-200 ${
+                  isDark ? "elev-btn-dark bg-[#262626] hover:bg-[#363636]" : "elev-btn-light bg-[#efefef] hover:bg-[#dbdbdb]"
                 }`}
               >
                 <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
@@ -466,7 +466,7 @@ export default function BikePost({
               )}
               <dl
                 className={`divide-y rounded-xl border ${
-                  isDark ? "divide-[#262626] border-[#262626]" : "divide-[#efefef] border-[#dbdbdb]"
+                  isDark ? "elev-surface-dark divide-[#262626] border-[#262626]" : "elev-surface-light divide-[#efefef] border-[#dbdbdb]"
                 }`}
               >
                 {detailRows.map((row) => (

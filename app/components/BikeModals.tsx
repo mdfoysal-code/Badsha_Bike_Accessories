@@ -36,7 +36,7 @@ export function BrandLogoBadge({
 
   return (
     <span
-      className={`flex ${size} shrink-0 items-center justify-center rounded-full bg-gradient-to-tr from-[#feda75] via-[#d62976] to-[#4f5bd5] p-[2px]`}
+      className={`flex ${size} shrink-0 items-center justify-center rounded-full bg-gradient-to-tr from-[#feda75] via-[#d62976] to-[#4f5bd5] p-[2px] shadow-sm`}
     >
       <span className="flex h-full w-full items-center justify-center overflow-hidden rounded-full bg-white">
         {!failed ? (
@@ -197,10 +197,10 @@ export function BikeDetailsModal({
             type="button"
             onClick={onClose}
             aria-label={t.close}
-            className={`flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full transition ${
+            className={`flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full transition-all duration-200 ${
               isDark
-                ? "bg-[#262626] hover:bg-[#363636]"
-                : "bg-[#efefef] hover:bg-[#dbdbdb]"
+                ? "elev-btn-dark bg-[#262626] hover:bg-[#363636]"
+                : "elev-btn-light bg-[#efefef] hover:bg-[#dbdbdb]"
             }`}
           >
             <svg
@@ -274,7 +274,7 @@ export function BikeDetailsModal({
                       onClick={() => goToSlide(activeSlide - 1)}
                       disabled={activeSlide === 0}
                       aria-label="Previous"
-                      className="absolute left-2.5 top-1/2 flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-black/65 text-white transition hover:bg-black/85 disabled:opacity-30"
+                      className="elev-btn-dark absolute left-2.5 top-1/2 flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-black/65 text-white transition hover:bg-black/85 disabled:opacity-30"
                     >
                       <svg
                         className="h-5 w-5"
@@ -295,7 +295,7 @@ export function BikeDetailsModal({
                       onClick={() => goToSlide(activeSlide + 1)}
                       disabled={activeSlide === media.length - 1}
                       aria-label="Next"
-                      className="absolute right-2.5 top-1/2 flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-black/65 text-white transition hover:bg-black/85 disabled:opacity-30"
+                      className="elev-btn-dark absolute right-2.5 top-1/2 flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-black/65 text-white transition hover:bg-black/85 disabled:opacity-30"
                     >
                       <svg
                         className="h-5 w-5"
@@ -337,8 +337,8 @@ export function BikeDetailsModal({
             <dl
               className={`divide-y rounded-xl border ${
                 isDark
-                  ? "divide-[#262626] border-[#262626]"
-                  : "divide-[#efefef] border-[#dbdbdb]"
+                  ? "elev-surface-dark divide-[#262626] border-[#262626]"
+                  : "elev-surface-light divide-[#efefef] border-[#dbdbdb]"
               }`}
             >
               {rows.map((r) => (
@@ -367,7 +367,7 @@ export function BikeDetailsModal({
           <button
             type="button"
             onClick={() => onBookNow(bike)}
-            className="w-full cursor-pointer rounded-xl bg-[#0095f6] px-5 py-3 text-base font-bold text-white transition hover:bg-[#1877f2]"
+            className="elev-primary w-full cursor-pointer rounded-xl bg-[#0095f6] px-5 py-3 text-base font-bold text-white transition-all duration-200 hover:-translate-y-[1px] hover:bg-[#1877f2] active:translate-y-0"
           >
             {t.bookNow}
           </button>
@@ -472,10 +472,10 @@ export function BookNowModal({
     }
   }
 
-  const inputClass = `w-full rounded-lg border px-3.5 py-2.5 text-sm outline-none transition focus:border-[#0095f6] ${
+  const inputClass = `w-full rounded-lg border px-3.5 py-2.5 text-sm outline-none transition-all duration-200 focus:border-[#0095f6] ${
     isDark
-      ? "border-[#262626] bg-[#1a1a1a] text-white placeholder-white/40"
-      : "border-[#dbdbdb] bg-[#fafafa] text-black placeholder-black/40"
+      ? "elev-input-dark border-[#262626] bg-[#1a1a1a] text-white placeholder-white/40"
+      : "elev-input-light border-[#dbdbdb] bg-[#fafafa] text-black placeholder-black/40"
   }`;
 
   return (
@@ -525,7 +525,7 @@ export function BookNowModal({
               href={MAP_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-lg bg-[#0095f6] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#1877f2]"
+              className="elev-primary inline-flex items-center gap-2 rounded-lg bg-[#0095f6] px-5 py-2.5 text-sm font-bold text-white transition-all duration-200 hover:-translate-y-[1px] hover:bg-[#1877f2] active:translate-y-0"
             >
               <svg
                 className="h-4 w-4"
@@ -566,8 +566,8 @@ export function BookNowModal({
                 type="button"
                 onClick={onClose}
                 aria-label="Close"
-                className={`flex h-8 w-8 cursor-pointer items-center justify-center rounded-full ${
-                  isDark ? "bg-[#262626]" : "bg-[#efefef]"
+                className={`flex h-8 w-8 cursor-pointer items-center justify-center rounded-full transition-all duration-200 ${
+                  isDark ? "elev-btn-dark bg-[#262626] hover:bg-[#363636]" : "elev-btn-light bg-[#efefef] hover:bg-[#dbdbdb]"
                 }`}
               >
                 <svg
@@ -660,7 +660,7 @@ export function BookNowModal({
             <button
               type="submit"
               disabled={submitting}
-              className="w-full cursor-pointer rounded-xl bg-[#0095f6] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#1877f2] disabled:opacity-60"
+              className="elev-primary w-full cursor-pointer rounded-xl bg-[#0095f6] px-5 py-3 text-sm font-bold text-white transition-all duration-200 hover:-translate-y-[1px] hover:bg-[#1877f2] active:translate-y-0 disabled:opacity-60"
             >
               {submitting
                 ? isBangla
@@ -756,7 +756,7 @@ export function AboutModal({
               href={MAP_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 rounded-lg bg-[#0095f6] px-3 py-1 text-xs font-bold text-white hover:bg-[#1877f2]"
+              className="elev-primary inline-flex items-center gap-1 rounded-lg bg-[#0095f6] px-3 py-1 text-xs font-bold text-white transition-all duration-200 hover:-translate-y-[1px] hover:bg-[#1877f2] active:translate-y-0"
             >
               {isBangla ? "ম্যাপ" : "Map"}
             </a>

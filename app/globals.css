@@ -22,3 +22,106 @@ body {
   color: var(--foreground);
   font-family: var(--font-sans);
 }
+
+/* Soft & clean elevation shadow system */
+@layer utilities {
+  .elev-card-light {
+    box-shadow:
+      0 6px 20px -4px rgba(15, 23, 42, 0.14),
+      0 2px 6px -1px rgba(15, 23, 42, 0.08);
+  }
+  .elev-card-light:hover {
+    box-shadow:
+      0 12px 28px -6px rgba(15, 23, 42, 0.20),
+      0 4px 10px -2px rgba(15, 23, 42, 0.10);
+  }
+
+  .elev-card-dark {
+    box-shadow:
+      0 8px 24px -4px rgba(0, 0, 0, 0.50),
+      0 2px 8px -1px rgba(0, 0, 0, 0.30);
+  }
+  .elev-card-dark:hover {
+    box-shadow:
+      0 14px 32px -6px rgba(0, 0, 0, 0.62),
+      0 4px 12px -2px rgba(0, 0, 0, 0.38);
+  }
+
+  .elev-surface-light {
+    box-shadow:
+      0 6px 20px -4px rgba(15, 23, 42, 0.13),
+      0 2px 6px -1px rgba(15, 23, 42, 0.07);
+  }
+
+  .elev-surface-dark {
+    box-shadow:
+      0 8px 24px -4px rgba(0, 0, 0, 0.48),
+      0 2px 8px -1px rgba(0, 0, 0, 0.28);
+  }
+
+  .elev-hero {
+    box-shadow:
+      0 12px 30px -6px rgba(0, 0, 0, 0.38),
+      0 4px 12px -2px rgba(0, 0, 0, 0.22);
+  }
+  .elev-hero:hover {
+    box-shadow:
+      0 18px 40px -8px rgba(0, 0, 0, 0.48),
+      0 6px 16px -3px rgba(0, 0, 0, 0.28);
+  }
+
+  .elev-btn-light {
+    box-shadow:
+      0 3px 10px -2px rgba(15, 23, 42, 0.14),
+      0 1px 3px rgba(15, 23, 42, 0.08);
+  }
+  .elev-btn-light:hover {
+    box-shadow:
+      0 6px 16px -3px rgba(15, 23, 42, 0.19),
+      0 2px 5px rgba(15, 23, 42, 0.10);
+  }
+
+  .elev-btn-dark {
+    box-shadow:
+      0 4px 12px -2px rgba(0, 0, 0, 0.44),
+      0 1px 4px rgba(0, 0, 0, 0.28);
+  }
+  .elev-btn-dark:hover {
+    box-shadow:
+      0 7px 18px -3px rgba(0, 0, 0, 0.56),
+      0 2px 6px rgba(0, 0, 0, 0.34);
+  }
+
+  .elev-primary {
+    box-shadow:
+      0 6px 18px -3px rgba(0, 149, 246, 0.38),
+      0 2px 6px -1px rgba(0, 0, 0, 0.16);
+  }
+  .elev-primary:hover {
+    box-shadow:
+      0 9px 24px -4px rgba(0, 149, 246, 0.48),
+      0 3px 8px -1px rgba(0, 0, 0, 0.20);
+  }
+
+  .elev-input-light {
+    box-shadow:
+      0 3px 12px -2px rgba(15, 23, 42, 0.11),
+      0 1px 3px rgba(15, 23, 42, 0.06);
+  }
+  .elev-input-light:focus {
+    box-shadow:
+      0 5px 16px -2px rgba(0, 149, 246, 0.20),
+      0 2px 6px rgba(15, 23, 42, 0.08);
+  }
+
+  .elev-input-dark {
+    box-shadow:
+      0 4px 14px -2px rgba(0, 0, 0, 0.40),
+      0 1px 4px rgba(0, 0, 0, 0.24);
+  }
+  .elev-input-dark:focus {
+    box-shadow:
+      0 6px 18px -2px rgba(0, 149, 246, 0.28),
+      0 2px 6px rgba(0, 0, 0, 0.30);
+  }
+}

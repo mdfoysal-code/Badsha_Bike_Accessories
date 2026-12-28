@@ -275,7 +275,7 @@ export default function BikeShowcase3D({
                 type="button"
                 onClick={goPrev}
                 aria-label={t.prev}
-                className="absolute left-1 top-1/2 z-40 flex h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-black/55 text-white backdrop-blur-md transition hover:scale-105 hover:bg-white/20 sm:left-2 sm:h-11 sm:w-11"
+                className="elev-btn-dark absolute left-1 top-1/2 z-40 flex h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-black/55 text-white backdrop-blur-md transition-all duration-200 hover:scale-105 hover:bg-white/20 sm:left-2 sm:h-11 sm:w-11"
               >
                 <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.4}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
@@ -285,7 +285,7 @@ export default function BikeShowcase3D({
                 type="button"
                 onClick={goNext}
                 aria-label={t.next}
-                className="absolute right-1 top-1/2 z-40 flex h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-black/55 text-white backdrop-blur-md transition hover:scale-105 hover:bg-white/20 sm:right-2 sm:h-11 sm:w-11"
+                className="elev-btn-dark absolute right-1 top-1/2 z-40 flex h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-black/55 text-white backdrop-blur-md transition-all duration-200 hover:scale-105 hover:bg-white/20 sm:right-2 sm:h-11 sm:w-11"
               >
                 <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.4}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
@@ -324,7 +324,7 @@ export default function BikeShowcase3D({
             <button
               type="button"
               onClick={() => onOpenDetails(activeBike)}
-              className="shrink-0 cursor-pointer rounded-xl bg-[#0095f6] px-5 py-2 text-sm font-bold text-white shadow-[0_0_24px_rgba(0,149,246,0.45)] transition hover:bg-[#1877f2]"
+              className="elev-primary shrink-0 cursor-pointer rounded-xl bg-[#0095f6] px-5 py-2 text-sm font-bold text-white transition-all duration-200 hover:-translate-y-[1px] hover:bg-[#1877f2] active:translate-y-0"
             >
               {t.details}
             </button>

@@ -57,10 +57,10 @@ function CompactBikeCard({
     <button
       type="button"
       onClick={onClick}
-      className={`group flex h-full w-full cursor-pointer flex-col overflow-hidden rounded-xl border text-left shadow-sm backdrop-blur-md transition hover:-translate-y-0.5 hover:border-[#0095f6] ${
+      className={`group flex h-full w-full cursor-pointer flex-col overflow-hidden rounded-xl border text-left backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0095f6] ${
         isDark
-          ? "border-[#262626] bg-black/80 text-[#f5f5f5]"
-          : "border-[#dbdbdb] bg-white/92 text-[#000000]"
+          ? "elev-card-dark border-[#262626] bg-black/80 text-[#f5f5f5]"
+          : "elev-card-light border-[#dbdbdb] bg-white/92 text-[#000000]"
       }`}
     >
       <div className="relative aspect-square w-full overflow-hidden bg-black">
@@ -335,10 +335,10 @@ export default function Home() {
         comingSoon: "Coming soon",
       };
 
-  const pillClass = `inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold backdrop-blur-md transition sm:text-sm ${
+  const pillClass = `inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold backdrop-blur-md transition-all duration-200 hover:-translate-y-[1px] active:translate-y-0 sm:text-sm ${
     isDark
-      ? "border-[#262626] bg-black/75 text-[#f5f5f5] hover:bg-[#262626]"
-      : "border-[#dbdbdb] bg-white/85 text-[#000000] hover:bg-[#efefef]"
+      ? "elev-btn-dark border-[#262626] bg-black/75 text-[#f5f5f5] hover:bg-[#262626]"
+      : "elev-btn-light border-[#dbdbdb] bg-white/85 text-[#000000] hover:bg-[#efefef]"
   }`;
 
   return (
@@ -391,7 +391,7 @@ export default function Home() {
               }}
               className="flex min-w-0 cursor-pointer items-center gap-2.5 text-left"
             >
-              <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-tr from-[#feda75] via-[#d62976] to-[#4f5bd5] p-[2px] sm:h-14 sm:w-14">
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-tr from-[#feda75] via-[#d62976] to-[#4f5bd5] p-[2px] shadow-md sm:h-14 sm:w-14">
                 <span className="flex h-full w-full items-center justify-center overflow-hidden rounded-full bg-black">
                   <img
                     src="/logo-badsha.png"
@@ -417,10 +417,10 @@ export default function Home() {
                 type="button"
                 onClick={() => setIsDark((prev) => !prev)}
                 aria-label="Toggle dark and light mode"
-                className={`flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-sm font-semibold transition ${
+                className={`flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-sm font-semibold transition-all duration-200 hover:-translate-y-[1px] active:translate-y-0 ${
                   isDark
-                    ? "bg-[#262626] text-[#f5f5f5] hover:bg-[#363636]"
-                    : "bg-[#efefef] text-[#000000] hover:bg-[#dbdbdb]"
+                    ? "elev-btn-dark bg-[#262626] text-[#f5f5f5] hover:bg-[#363636]"
+                    : "elev-btn-light bg-[#efefef] text-[#000000] hover:bg-[#dbdbdb]"
                 }`}
               >
                 <svg
@@ -463,12 +463,12 @@ export default function Home() {
               <button
                 type="button"
                 onClick={() => setIsBangla((prev) => !prev)}
-                className={`cursor-pointer rounded-lg px-3 py-1.5 text-sm font-semibold transition ${
+                className={`cursor-pointer rounded-lg px-3 py-1.5 text-sm font-semibold transition-all duration-200 hover:-translate-y-[1px] active:translate-y-0 ${
                   isBangla
-                    ? "bg-[#0095f6] text-white hover:bg-[#1877f2]"
+                    ? "elev-primary bg-[#0095f6] text-white hover:bg-[#1877f2]"
                     : isDark
-                      ? "bg-[#262626] text-[#f5f5f5] hover:bg-[#363636]"
-                      : "bg-[#efefef] text-[#000000] hover:bg-[#dbdbdb]"
+                      ? "elev-btn-dark bg-[#262626] text-[#f5f5f5] hover:bg-[#363636]"
+                      : "elev-btn-light bg-[#efefef] text-[#000000] hover:bg-[#dbdbdb]"
                 }`}
               >
                 {t.langButton}
@@ -497,10 +497,10 @@ export default function Home() {
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder={t.searchPlaceholder}
                 aria-label="Search brand or model"
-                className={`w-full rounded-xl border py-2 pl-9 pr-9 text-sm outline-none transition focus:border-[#0095f6] ${
+                className={`w-full rounded-xl border py-2 pl-9 pr-9 text-sm outline-none transition-all duration-200 focus:border-[#0095f6] ${
                   isDark
-                    ? "border-[#262626] bg-[#1a1a1a]/90 text-white placeholder-white/45"
-                    : "border-[#dbdbdb] bg-white/90 text-black placeholder-black/45"
+                    ? "elev-input-dark border-[#262626] bg-[#1a1a1a]/90 text-white placeholder-white/45"
+                    : "elev-input-light border-[#dbdbdb] bg-white/90 text-black placeholder-black/45"
                 }`}
               />
               {searchQuery && (
@@ -591,10 +591,10 @@ export default function Home() {
           <button
             type="button"
             onClick={navigateBack}
-            className={`mb-5 inline-flex cursor-pointer items-center gap-2 rounded-lg border px-4 py-2 text-sm font-semibold backdrop-blur-md transition ${
+            className={`mb-5 inline-flex cursor-pointer items-center gap-2 rounded-lg border px-4 py-2 text-sm font-semibold backdrop-blur-md transition-all duration-200 hover:-translate-y-[1px] active:translate-y-0 ${
               isDark
-                ? "border-[#262626] bg-black/80 text-white hover:bg-[#262626]"
-                : "border-[#dbdbdb] bg-white/90 text-black hover:bg-[#efefef]"
+                ? "elev-btn-dark border-[#262626] bg-black/80 text-white hover:bg-[#262626]"
+                : "elev-btn-light border-[#dbdbdb] bg-white/90 text-black hover:bg-[#efefef]"
             }`}
           >
             <svg
@@ -618,10 +618,10 @@ export default function Home() {
         {isSearching ? (
           <section aria-label="Search results" className="pb-12">
             <h2
-              className={`mb-4 inline-block rounded-lg px-3 py-1.5 text-base font-bold backdrop-blur-md ${
+              className={`mb-4 inline-block rounded-lg border px-3 py-1.5 text-base font-bold backdrop-blur-md ${
                 isDark
-                  ? "bg-black/70 text-white"
-                  : "bg-white/80 text-black"
+                  ? "elev-surface-dark border-[#262626] bg-black/70 text-white"
+                  : "elev-surface-light border-[#dbdbdb] bg-white/80 text-black"
               }`}
             >
               {t.searchResults} &ldquo;{searchQuery.trim()}&rdquo; (
@@ -632,8 +632,8 @@ export default function Home() {
               <div
                 className={`rounded-2xl border p-8 text-center text-sm font-medium backdrop-blur-xl ${
                   isDark
-                    ? "border-[#262626] bg-black/75 text-[#a8a8a8]"
-                    : "border-[#dbdbdb] bg-white/90 text-[#737373]"
+                    ? "elev-surface-dark border-[#262626] bg-black/75 text-[#a8a8a8]"
+                    : "elev-surface-light border-[#dbdbdb] bg-white/90 text-[#737373]"
                 }`}
               >
                 {t.noSearchMatch}
@@ -658,8 +658,8 @@ export default function Home() {
               <div
                 className={`rounded-2xl border p-8 text-center text-sm font-medium backdrop-blur-xl ${
                   isDark
-                    ? "border-[#262626] bg-black/75 text-[#a8a8a8]"
-                    : "border-[#dbdbdb] bg-white/90 text-[#737373]"
+                    ? "elev-surface-dark border-[#262626] bg-black/75 text-[#a8a8a8]"
+                    : "elev-surface-light border-[#dbdbdb] bg-white/90 text-[#737373]"
                 }`}
               >
                 {t.empty}
@@ -671,8 +671,8 @@ export default function Home() {
                   <div
                     className={`inline-flex items-center gap-2.5 rounded-xl border px-4 py-2 backdrop-blur-xl ${
                       isDark
-                        ? "border-[#262626] bg-black/80 text-white"
-                        : "border-[#dbdbdb] bg-white/90 text-black"
+                        ? "elev-surface-dark border-[#262626] bg-black/80 text-white"
+                        : "elev-surface-light border-[#dbdbdb] bg-white/90 text-black"
                     }`}
                   >
                     <BrandLogoBadge
@@ -715,8 +715,8 @@ export default function Home() {
             <div
               className={`rounded-2xl border p-10 text-center backdrop-blur-xl ${
                 isDark
-                  ? "border-[#262626] bg-black/80 text-[#f5f5f5]"
-                  : "border-[#dbdbdb] bg-white/90 text-[#000000]"
+                  ? "elev-surface-dark border-[#262626] bg-black/80 text-[#f5f5f5]"
+                  : "elev-surface-light border-[#dbdbdb] bg-white/90 text-[#000000]"
               }`}
             >
               <h2 className="text-2xl font-extrabold">
@@ -737,7 +737,7 @@ export default function Home() {
               <button
                 type="button"
                 onClick={() => openView("second-hand")}
-                className="group relative col-span-2 h-[420px] cursor-pointer overflow-hidden rounded-2xl border border-white/15 bg-black text-left shadow-lg sm:h-[460px] md:col-span-1 md:row-span-2 md:h-auto md:min-h-[480px]"
+                className="elev-hero group relative col-span-2 h-[420px] cursor-pointer overflow-hidden rounded-2xl border border-white/15 bg-black text-left transition-all duration-300 hover:-translate-y-0.5 sm:h-[460px] md:col-span-1 md:row-span-2 md:h-auto md:min-h-[480px]"
               >
                 <img
                   src="/categories/second-hand.jpg"
@@ -764,7 +764,7 @@ export default function Home() {
               <button
                 type="button"
                 onClick={() => openView("electric")}
-                className="group relative h-40 cursor-pointer overflow-hidden rounded-2xl border border-white/15 bg-black text-left shadow-lg sm:h-48 md:h-auto"
+                className="elev-hero group relative h-40 cursor-pointer overflow-hidden rounded-2xl border border-white/15 bg-black text-left transition-all duration-300 hover:-translate-y-0.5 sm:h-48 md:h-auto"
               >
                 <img
                   src="/categories/electric.jpg"
@@ -783,7 +783,7 @@ export default function Home() {
               <button
                 type="button"
                 onClick={() => openView("parts")}
-                className="group relative h-40 cursor-pointer overflow-hidden rounded-2xl border border-white/15 bg-black text-left shadow-lg sm:h-48 md:h-auto"
+                className="elev-hero group relative h-40 cursor-pointer overflow-hidden rounded-2xl border border-white/15 bg-black text-left transition-all duration-300 hover:-translate-y-0.5 sm:h-48 md:h-auto"
               >
                 <img
                   src="/categories/parts.jpg"
@@ -804,8 +804,8 @@ export default function Home() {
               <h2
                 className={`mb-4 inline-block rounded-lg border px-4 py-1.5 text-xl font-extrabold backdrop-blur-xl sm:text-2xl ${
                   isDark
-                    ? "border-[#262626] bg-black/75 text-white"
-                    : "border-[#dbdbdb] bg-white/85 text-black"
+                    ? "elev-surface-dark border-[#262626] bg-black/75 text-white"
+                    : "elev-surface-light border-[#dbdbdb] bg-white/85 text-black"
                 }`}
               >
                 {t.randomTitle}
@@ -815,8 +815,8 @@ export default function Home() {
                 <div
                   className={`rounded-2xl border p-8 text-center text-sm font-medium backdrop-blur-xl ${
                     isDark
-                      ? "border-[#262626] bg-black/75 text-[#a8a8a8]"
-                      : "border-[#dbdbdb] bg-white/90 text-[#737373]"
+                      ? "elev-surface-dark border-[#262626] bg-black/75 text-[#a8a8a8]"
+                      : "elev-surface-light border-[#dbdbdb] bg-white/90 text-[#737373]"
                   }`}
                 >
                   {t.loading}
@@ -825,8 +825,8 @@ export default function Home() {
                 <div
                   className={`rounded-2xl border p-6 text-center text-sm font-medium backdrop-blur-xl ${
                     isDark
-                      ? "border-rose-500/40 bg-black/80 text-rose-400"
-                      : "border-rose-300 bg-white/90 text-rose-600"
+                      ? "elev-surface-dark border-rose-500/40 bg-black/80 text-rose-400"
+                      : "elev-surface-light border-rose-300 bg-white/90 text-rose-600"
                   }`}
                 >
                   {error}
@@ -835,8 +835,8 @@ export default function Home() {
                 <div
                   className={`rounded-2xl border p-8 text-center text-sm font-medium backdrop-blur-xl ${
                     isDark
-                      ? "border-[#262626] bg-black/75 text-[#a8a8a8]"
-                      : "border-[#dbdbdb] bg-white/90 text-[#737373]"
+                      ? "elev-surface-dark border-[#262626] bg-black/75 text-[#a8a8a8]"
+                      : "elev-surface-light border-[#dbdbdb] bg-white/90 text-[#737373]"
                   }`}
                 >
                   {t.empty}

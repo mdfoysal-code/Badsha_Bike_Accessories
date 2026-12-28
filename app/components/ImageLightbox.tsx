@@ -312,7 +312,7 @@ export default function ImageLightbox({
                 onCloseRef.current();
                 onOpenDetails();
               }}
-              className="cursor-pointer rounded-xl bg-[#0095f6] px-4 py-2 text-xs font-bold text-white shadow-[0_0_20px_rgba(0,149,246,0.45)] transition hover:bg-[#1877f2] sm:text-sm"
+              className="elev-primary cursor-pointer rounded-xl bg-[#0095f6] px-4 py-2 text-xs font-bold text-white transition-all duration-200 hover:-translate-y-[1px] hover:bg-[#1877f2] active:translate-y-0 sm:text-sm"
             >
               {detailsLabel}
             </button>
@@ -321,7 +321,7 @@ export default function ImageLightbox({
             type="button"
             onClick={handleClose}
             aria-label="Close image viewer"
-            className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-white/15 text-white transition hover:bg-white/25"
+            className="elev-btn-dark flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-white/15 text-white transition hover:bg-white/25"
           >
             <svg
               className="h-5 w-5"
@@ -387,7 +387,7 @@ export default function ImageLightbox({
               goPrev();
             }}
             aria-label="Previous photo"
-            className="absolute left-3 top-1/2 flex h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-black/60 text-white ring-1 ring-white/25 backdrop-blur-sm transition hover:bg-black/80"
+            className="elev-btn-dark absolute left-3 top-1/2 flex h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-black/60 text-white ring-1 ring-white/25 backdrop-blur-sm transition hover:bg-black/80"
           >
             <svg
               className="h-6 w-6"
@@ -413,7 +413,7 @@ export default function ImageLightbox({
               goNext();
             }}
             aria-label="Next photo"
-            className="absolute right-3 top-1/2 flex h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-black/60 text-white ring-1 ring-white/25 backdrop-blur-sm transition hover:bg-black/80"
+            className="elev-btn-dark absolute right-3 top-1/2 flex h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-black/60 text-white ring-1 ring-white/25 backdrop-blur-sm transition hover:bg-black/80"
           >
             <svg
               className="h-6 w-6"
@@ -435,7 +435,7 @@ export default function ImageLightbox({
       {/* Bottom Controls: Zoom buttons + Slide dots */}
       <div className="flex flex-col items-center gap-2 px-4 py-3 text-white">
         {current.media_type !== "video" && (
-          <div className="flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 backdrop-blur-md">
+          <div className="elev-surface-dark flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 backdrop-blur-md">
             <button
               type="button"
               onClick={() =>
