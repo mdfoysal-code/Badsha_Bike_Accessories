@@ -116,6 +116,17 @@ export function buildMotorcycleFields(
     }
     fields.price = v;
   }
+  if (has("brand_id")) {
+    if (body.brand_id === null || body.brand_id === "") {
+      fields.brand_id = null;
+    } else {
+      const v = Number(body.brand_id);
+      if (!Number.isInteger(v) || v <= 0) {
+        return { fields, error: "brand_id must be a positive whole number." };
+      }
+      fields.brand_id = v;
+    }
+  }
   if (has("brand_logo")) fields.brand_logo = optionalText(body.brand_logo);
   if (has("description")) fields.description = optionalText(body.description);
   if (has("specifications")) {

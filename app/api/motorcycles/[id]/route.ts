@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import type { ResultSetHeader } from "mysql2/promise";
+import type { ResultSetHeader, RowDataPacket } from "mysql2/promise";
+import { requireAdmin } from "@/lib/adminAuth";
 import { getDbPool } from "@/lib/db";
 import {
   buildMotorcycleFields,
@@ -42,8 +43,11 @@ export async function GET(_request: NextRequest, context: RouteContext) {
   }
 }
 
-/** Update any part of a bike post: photos, videos, logo, details, status... */
+/** Update any part of a bike post: photos, videos, logo, details, status... (admin only) */
 export async function PATCH(request: NextRequest, context: RouteContext) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
+
   const id = parseId((await context.params).id);
   if (!id) {
     return NextResponse.json({ error: "Invalid motorcycle ID." }, { status: 400 });
@@ -56,12 +60,24 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
       return NextResponse.json({ error }, { status: 400 });
     }
 
+    const pool = getDbPool();
+    if (fields.brand_id === undefined && typeof fields.brand === "string") {
+      const [brandRows] = await pool.query<
+        Array<RowDataPacket & { id: number; logo_url: string | null }>
+      >("SELECT id, logo_url FROM brands WHERE LOWER(name) = LOWER(?) LIMIT 1", [
+        fields.brand,
+      ]);
+      if (brandRows.length > 0) {
+        fields.brand_id = brandRows[0].id;
+      }
+    }
+
     const columns = Object.keys(fields);
     if (columns.length === 0) {
       return NextResponse.json({ error: "No valid fields to update." }, { status: 400 });
     }
 
-    const [result] = await getDbPool().execute<ResultSetHeader>(
+    const [result] = await pool.execute<ResultSetHeader>(
       `UPDATE motorcycles SET ${columns.map((c) => `${c} = ?`).join(", ")} WHERE id = ?`,
       [...Object.values(fields), id]
     );
@@ -78,6 +94,9 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
 }
 
 export async function DELETE(_request: NextRequest, context: RouteContext) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
+
   const id = parseId((await context.params).id);
   if (!id) {
     return NextResponse.json({ error: "Invalid motorcycle ID." }, { status: 400 });

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import type { ResultSetHeader } from "mysql2/promise";
+import type { ResultSetHeader, RowDataPacket } from "mysql2/promise";
+import { requireAdmin } from "@/lib/adminAuth";
 import { getDbPool } from "@/lib/db";
 import {
   buildMotorcycleFields,
@@ -51,8 +52,11 @@ export async function GET(request: NextRequest) {
   }
 }
 
-/** Create a new bike post. */
+/** Create a new bike post (admin only). */
 export async function POST(request: NextRequest) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
+
   try {
     const body = (await request.json()) as Record<string, unknown>;
     const { fields, error } = buildMotorcycleFields(body, false);
@@ -60,9 +64,24 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error }, { status: 400 });
     }
 
+    const pool = getDbPool();
+    // Auto-match brand_id from brands table if not explicitly provided
+    if (fields.brand_id === undefined && typeof fields.brand === "string") {
+      const [brandRows] = await pool.query<
+        Array<RowDataPacket & { id: number; logo_url: string | null }>
+      >("SELECT id, logo_url FROM brands WHERE LOWER(name) = LOWER(?) LIMIT 1", [
+        fields.brand,
+      ]);
+      if (brandRows.length > 0) {
+        fields.brand_id = brandRows[0].id;
+        if (!fields.brand_logo && brandRows[0].logo_url) {
+          fields.brand_logo = brandRows[0].logo_url;
+        }
+      }
+    }
+
     const columns = Object.keys(fields);
     const placeholders = columns.map(() => "?").join(", ");
-    const pool = getDbPool();
     const [result] = await pool.execute<ResultSetHeader>(
       `INSERT INTO motorcycles (${columns.join(", ")}) VALUES (${placeholders})`,
       Object.values(fields)

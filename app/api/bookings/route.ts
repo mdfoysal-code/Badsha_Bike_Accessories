@@ -1,6 +1,37 @@
 import { NextRequest, NextResponse } from "next/server";
-import type { ResultSetHeader } from "mysql2/promise";
+import type { ResultSetHeader, RowDataPacket } from "mysql2/promise";
+import { requireAdmin } from "@/lib/adminAuth";
 import { getDbPool } from "@/lib/db";
+
+interface BookingRow extends RowDataPacket {
+  id: number;
+  motorcycle_id: number | null;
+  model_name: string;
+  price: string;
+  customer_name: string;
+  phone_number: string;
+  email: string | null;
+  created_at: string;
+}
+
+export async function GET() {
+  const denied = await requireAdmin();
+  if (denied) return denied;
+
+  try {
+    const [rows] = await getDbPool().query<BookingRow[]>(
+      `SELECT id, motorcycle_id, model_name, price, customer_name, phone_number, email, created_at
+       FROM bookings
+       ORDER BY created_at DESC, id DESC
+       LIMIT 100`
+    );
+    return NextResponse.json({ data: rows });
+  } catch (error) {
+    const message =
+      error instanceof Error ? error.message : "Failed to fetch bookings";
+    return NextResponse.json({ error: message }, { status: 500 });
+  }
+}
 
 export async function POST(request: NextRequest) {
   try {
