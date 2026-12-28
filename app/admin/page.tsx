@@ -14,6 +14,7 @@ import {
 } from "react";
 import type { BrandWithBikes, MotorcycleStatus, MotorcycleWithMedia } from "@/lib/db";
 import { formatPrice, isLogoImage } from "../components/BikePost";
+import type { HappyCustomerItem } from "../components/HappyCustomersBook";
 
 interface BookingItem {
   id: number;
@@ -109,10 +110,11 @@ export default function AdminPage() {
   const [loginError, setLoginError] = useState<string | null>(null);
   const [loggingIn, setLoggingIn] = useState(false);
 
-  const [tab, setTab] = useState<"bikes" | "bookings">("bikes");
+  const [tab, setTab] = useState<"bikes" | "bookings" | "customers">("bikes");
   const [bikes, setBikes] = useState<MotorcycleWithMedia[]>([]);
   const [brands, setBrands] = useState<BrandWithBikes[]>([]);
   const [bookings, setBookings] = useState<BookingItem[]>([]);
+  const [customers, setCustomers] = useState<HappyCustomerItem[]>([]);
   const [loading, setLoading] = useState(false);
   const [search, setSearch] = useState("");
   const [toast, setToast] = useState<{ type: "ok" | "err"; text: string } | null>(
@@ -142,6 +144,21 @@ export default function AdminPage() {
   const [bookingError, setBookingError] = useState<string | null>(null);
   const [busyBookingId, setBusyBookingId] = useState<number | null>(null);
 
+  // Happy Customer modal state
+  const [editingCustomer, setEditingCustomer] = useState<
+    HappyCustomerItem | "new" | null
+  >(null);
+  const [customerForm, setCustomerForm] = useState({
+    customer_name: "",
+    bike_model: "",
+    caption: "",
+    photo_url: "",
+  });
+  const [uploadingCustomerPhoto, setUploadingCustomerPhoto] = useState(false);
+  const [savingCustomer, setSavingCustomer] = useState(false);
+  const [customerError, setCustomerError] = useState<string | null>(null);
+  const [busyCustomerId, setBusyCustomerId] = useState<number | null>(null);
+
   const showToast = useCallback((type: "ok" | "err", text: string) => {
     setToast({ type, text });
     setTimeout(() => {
@@ -152,10 +169,11 @@ export default function AdminPage() {
   const loadAll = useCallback(async () => {
     try {
       setLoading(true);
-      const [bikesRes, brandsRes, bookingsRes] = await Promise.all([
+      const [bikesRes, brandsRes, bookingsRes, customersRes] = await Promise.all([
         fetch("/api/motorcycles", { cache: "no-store" }),
         fetch("/api/brands", { cache: "no-store" }),
         fetch("/api/bookings", { cache: "no-store" }),
+        fetch("/api/happy-customers", { cache: "no-store" }),
       ]);
 
       if (bookingsRes.status === 401) {
@@ -163,11 +181,13 @@ export default function AdminPage() {
         return;
       }
 
-      const [bikesJson, brandsJson, bookingsJson] = await Promise.all([
-        bikesRes.json(),
-        brandsRes.json(),
-        bookingsRes.json(),
-      ]);
+      const [bikesJson, brandsJson, bookingsJson, customersJson] =
+        await Promise.all([
+          bikesRes.json(),
+          brandsRes.json(),
+          bookingsRes.json(),
+          customersRes.json().catch(() => ({})),
+        ]);
 
       if (bikesRes.ok && Array.isArray(bikesJson.data)) {
         setBikes(bikesJson.data);
@@ -177,6 +197,9 @@ export default function AdminPage() {
       }
       if (bookingsRes.ok && Array.isArray(bookingsJson.data)) {
         setBookings(bookingsJson.data);
+      }
+      if (customersRes.ok && Array.isArray(customersJson.data)) {
+        setCustomers(customersJson.data);
       }
     } catch {
       showToast("err", "Failed to load data from database.");
@@ -560,6 +583,131 @@ export default function AdminPage() {
     }
   }
 
+  function openNewCustomerModal() {
+    setCustomerForm({
+      customer_name: "",
+      bike_model: "",
+      caption: "",
+      photo_url: "",
+    });
+    setCustomerError(null);
+    setEditingCustomer("new");
+  }
+
+  function openEditCustomerModal(c: HappyCustomerItem) {
+    setCustomerForm({
+      customer_name: c.customer_name,
+      bike_model: c.bike_model ?? "",
+      caption: c.caption ?? "",
+      photo_url: c.photo_url,
+    });
+    setCustomerError(null);
+    setEditingCustomer(c);
+  }
+
+  async function handleCustomerPhotoUpload(e: ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+
+    setCustomerError(null);
+    setUploadingCustomerPhoto(true);
+    try {
+      const safeName = file.name.replace(/[^a-zA-Z0-9._-]+/g, "-");
+      const blob = await upload(`happy-customers/${safeName}`, file, {
+        access: "public",
+        handleUploadUrl: "/api/admin/upload",
+      });
+      setCustomerForm((p) => ({ ...p, photo_url: blob.url }));
+      showToast("ok", "Photo uploaded! Click Save to publish.");
+    } catch (err) {
+      setCustomerError(
+        err instanceof Error ? err.message : "Failed to upload photo."
+      );
+    } finally {
+      setUploadingCustomerPhoto(false);
+    }
+  }
+
+  async function handleSaveCustomer(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (!editingCustomer) return;
+    setCustomerError(null);
+
+    if (!customerForm.customer_name.trim()) {
+      setCustomerError("Customer name is required.");
+      return;
+    }
+    if (!customerForm.photo_url.trim()) {
+      setCustomerError("Please upload or paste a customer photo.");
+      return;
+    }
+
+    try {
+      setSavingCustomer(true);
+      const isNew = editingCustomer === "new";
+      const url = isNew
+        ? "/api/happy-customers"
+        : `/api/happy-customers/${editingCustomer.id}`;
+      const res = await fetch(url, {
+        method: isNew ? "POST" : "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          customer_name: customerForm.customer_name.trim(),
+          bike_model: customerForm.bike_model.trim() || null,
+          caption: customerForm.caption.trim() || null,
+          photo_url: customerForm.photo_url.trim(),
+        }),
+      });
+      const json = await res.json();
+      if (res.status === 401) {
+        setAuthenticated(false);
+        setEditingCustomer(null);
+        return;
+      }
+      if (!res.ok) {
+        setCustomerError(json.error || "Failed to save customer.");
+        return;
+      }
+      setEditingCustomer(null);
+      showToast(
+        "ok",
+        isNew ? "Added to Happy Customers book!" : "Updated Happy Customer!"
+      );
+      await loadAll();
+    } catch {
+      setCustomerError("Network error while saving.");
+    } finally {
+      setSavingCustomer(false);
+    }
+  }
+
+  async function handleDeleteCustomer(c: HappyCustomerItem) {
+    const ok = window.confirm(
+      `Remove "${c.customer_name}" from Happy Customers book?`
+    );
+    if (!ok) return;
+
+    try {
+      setBusyCustomerId(c.id);
+      const res = await fetch(`/api/happy-customers/${c.id}`, {
+        method: "DELETE",
+      });
+      if (res.status === 401) {
+        setAuthenticated(false);
+        return;
+      }
+      if (!res.ok) {
+        showToast("err", "Failed to delete customer.");
+        return;
+      }
+      setCustomers((prev) => prev.filter((item) => item.id !== c.id));
+      showToast("ok", `Removed "${c.customer_name}".`);
+    } finally {
+      setBusyCustomerId(null);
+    }
+  }
+
   const filteredBikes = useMemo(() => {
     const q = search.trim().toLowerCase();
     if (!q) return bikes;
@@ -803,6 +951,17 @@ export default function AdminPage() {
             >
               Bookings ({bookings.length})
             </button>
+            <button
+              type="button"
+              onClick={() => setTab("customers")}
+              className={`cursor-pointer rounded-xl px-4 py-2 text-sm font-bold transition ${
+                tab === "customers"
+                  ? "elev-primary bg-[#0095f6] text-white"
+                  : "elev-btn-dark border border-[#262626] bg-[#161616] text-white/75 hover:bg-[#222]"
+              }`}
+            >
+              Happy Customers ({customers.length})
+            </button>
           </div>
 
           {tab === "bikes" && (
@@ -812,6 +971,15 @@ export default function AdminPage() {
               className="elev-primary cursor-pointer rounded-xl bg-emerald-600 px-4 py-2 text-sm font-bold text-white transition hover:bg-emerald-500"
             >
               + Add New Bike
+            </button>
+          )}
+          {tab === "customers" && (
+            <button
+              type="button"
+              onClick={openNewCustomerModal}
+              className="elev-primary cursor-pointer rounded-xl bg-emerald-600 px-4 py-2 text-sm font-bold text-white transition hover:bg-emerald-500"
+            >
+              + Add Customer Photo
             </button>
           )}
         </div>
@@ -936,7 +1104,7 @@ export default function AdminPage() {
               </div>
             )}
           </>
-        ) : (
+        ) : tab === "bookings" ? (
           /* Bookings Tab */
           <div className="space-y-3">
             {bookings.length === 0 ? (
@@ -992,6 +1160,65 @@ export default function AdminPage() {
                   </div>
                 </div>
               ))
+            )}
+          </div>
+        ) : (
+          /* Happy Customers Tab */
+          <div className="space-y-3">
+            {customers.length === 0 ? (
+              <div className="elev-surface-dark rounded-2xl border border-[#262626] bg-[#121212] p-10 text-center text-sm text-white/60">
+                No happy customer photos yet. Click &ldquo;+ Add Customer
+                Photo&rdquo; to fill your 3D Flipbook Album!
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+                {customers.map((c, idx) => (
+                  <div
+                    key={c.id}
+                    className="elev-card-dark flex flex-col overflow-hidden rounded-2xl border border-[#262626] bg-[#121212]"
+                  >
+                    <div className="relative aspect-[4/3] w-full overflow-hidden bg-black">
+                      <img
+                        src={c.photo_url}
+                        alt={c.customer_name}
+                        className="h-full w-full object-cover"
+                      />
+                      <span className="absolute left-2 top-2 rounded-full bg-black/70 px-2.5 py-0.5 font-mono text-[11px] font-bold text-white backdrop-blur-sm">
+                        Page {String(idx + 1).padStart(2, "0")}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between gap-2 p-3.5">
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-bold text-white">
+                          {c.customer_name}
+                        </p>
+                        {c.bike_model && (
+                          <p className="truncate text-xs text-[#4db5ff]">
+                            {c.bike_model}
+                          </p>
+                        )}
+                      </div>
+                      <div className="flex shrink-0 items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => openEditCustomerModal(c)}
+                          className="elev-primary cursor-pointer rounded-lg bg-[#0095f6] px-3 py-1 text-xs font-bold text-white transition hover:bg-[#1877f2]"
+                        >
+                          Edit
+                        </button>
+                        <button
+                          type="button"
+                          disabled={busyCustomerId === c.id}
+                          onClick={() => handleDeleteCustomer(c)}
+                          className="elev-btn-dark cursor-pointer rounded-lg border border-rose-500/30 bg-rose-500/15 px-2.5 py-1 text-xs font-bold text-rose-400 transition hover:bg-rose-500/25 disabled:opacity-50"
+                        >
+                          Delete
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
             )}
           </div>
         )}
@@ -1518,6 +1745,158 @@ export default function AdminPage() {
                 className="elev-primary cursor-pointer rounded-xl bg-[#0095f6] px-5 py-2 text-sm font-bold text-white transition hover:bg-[#1877f2] disabled:opacity-60"
               >
                 {savingBooking ? "Saving..." : "Save Changes"}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* Add / Edit Happy Customer Modal */}
+      {editingCustomer !== null && (
+        <div
+          className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4"
+          role="dialog"
+          aria-modal="true"
+        >
+          <div
+            className="absolute inset-0 bg-black/75 backdrop-blur-sm"
+            onClick={() => !savingCustomer && setEditingCustomer(null)}
+          />
+
+          <form
+            onSubmit={handleSaveCustomer}
+            className="relative z-10 flex max-h-[92vh] w-full max-w-md flex-col overflow-hidden rounded-t-2xl border border-[#262626] bg-[#121212] text-white shadow-2xl sm:rounded-2xl"
+          >
+            <div className="flex items-center justify-between border-b border-[#262626] px-5 py-3.5">
+              <h2 className="text-base font-extrabold">
+                {editingCustomer === "new"
+                  ? "Add Happy Customer Photo"
+                  : `Edit Customer #${editingCustomer.id}`}
+              </h2>
+              <button
+                type="button"
+                disabled={savingCustomer}
+                onClick={() => setEditingCustomer(null)}
+                className="elev-btn-dark flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-[#262626] text-white hover:bg-[#363636]"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="flex-1 space-y-3.5 overflow-y-auto px-5 py-4">
+              <div>
+                <div className="mb-1.5 flex items-center justify-between">
+                  <label className="text-xs font-bold uppercase text-white/65">
+                    Customer Photo *
+                  </label>
+                  <label
+                    className={`elev-primary inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#0095f6] px-3 py-1.5 text-xs font-bold text-white transition hover:bg-[#1877f2] ${
+                      uploadingCustomerPhoto
+                        ? "pointer-events-none opacity-60"
+                        : ""
+                    }`}
+                  >
+                    <span>
+                      {uploadingCustomerPhoto
+                        ? "Uploading..."
+                        : "📷 Upload Photo"}
+                    </span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      disabled={uploadingCustomerPhoto}
+                      onChange={handleCustomerPhotoUpload}
+                      className="hidden"
+                    />
+                  </label>
+                </div>
+
+                {customerForm.photo_url && (
+                  <img
+                    src={customerForm.photo_url}
+                    alt="Customer preview"
+                    className="mb-2 h-40 w-full rounded-xl border border-white/15 bg-black object-cover"
+                  />
+                )}
+
+                <input
+                  type="text"
+                  value={customerForm.photo_url}
+                  onChange={(e) =>
+                    setCustomerForm((p) => ({
+                      ...p,
+                      photo_url: e.target.value,
+                    }))
+                  }
+                  placeholder="Upload photo above or paste URL"
+                  className={`${inputClass} font-mono text-xs`}
+                  required
+                />
+              </div>
+
+              <div>
+                <label className="mb-1 block text-xs font-bold uppercase text-white/65">
+                  Customer Name *
+                </label>
+                <input
+                  type="text"
+                  value={customerForm.customer_name}
+                  onChange={(e) =>
+                    setCustomerForm((p) => ({
+                      ...p,
+                      customer_name: e.target.value,
+                    }))
+                  }
+                  placeholder="e.g. Rahim Uddin"
+                  className={inputClass}
+                  required
+                />
+              </div>
+
+              <div>
+                <label className="mb-1 block text-xs font-bold uppercase text-white/65">
+                  Bike Model (optional)
+                </label>
+                <input
+                  type="text"
+                  value={customerForm.bike_model}
+                  onChange={(e) =>
+                    setCustomerForm((p) => ({
+                      ...p,
+                      bike_model: e.target.value,
+                    }))
+                  }
+                  placeholder="e.g. Suzuki Gixxer SF"
+                  className={inputClass}
+                />
+              </div>
+
+              {customerError && (
+                <p className="rounded-lg bg-rose-500/15 px-3 py-2 text-xs font-semibold text-rose-400">
+                  {customerError}
+                </p>
+              )}
+            </div>
+
+            <div className="flex items-center justify-end gap-2 border-t border-[#262626] bg-[#0d0d0d] px-5 py-3">
+              <button
+                type="button"
+                disabled={savingCustomer}
+                onClick={() => setEditingCustomer(null)}
+                className="elev-btn-dark cursor-pointer rounded-xl border border-[#262626] bg-[#1a1a1a] px-4 py-2 text-sm font-semibold text-white hover:bg-[#262626]"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={savingCustomer || uploadingCustomerPhoto}
+                className="elev-primary cursor-pointer rounded-xl bg-[#0095f6] px-5 py-2 text-sm font-bold text-white transition hover:bg-[#1877f2] disabled:opacity-60"
+              >
+                {savingCustomer
+                  ? "Saving..."
+                  : editingCustomer === "new"
+                    ? "Add to Book"
+                    : "Save Changes"}
               </button>
             </div>
           </form>
