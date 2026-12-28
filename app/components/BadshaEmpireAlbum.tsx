@@ -60,7 +60,7 @@ function MagazinePageFace({
               }
             }}
             aria-label={`Zoom ${item.title}`}
-            className="group relative aspect-[4/3] w-full shrink-0 cursor-zoom-in overflow-hidden rounded-lg bg-[#e8e6df] shadow-[0_6px_18px_-4px_rgba(0,0,0,0.18),inset_0_0_0_1px_rgba(0,0,0,0.06)]"
+            className="group relative h-[240px] w-full shrink-0 cursor-zoom-in overflow-hidden rounded-lg bg-[#e8e6df] shadow-[0_6px_18px_-4px_rgba(0,0,0,0.18),inset_0_0_0_1px_rgba(0,0,0,0.06)] sm:h-[310px] md:h-[380px]"
           >
             <SmartImage
               src={item.photo_url}
@@ -89,26 +89,31 @@ function MagazinePageFace({
             </span>
           </div>
 
-          {/* Bottom Story Section */}
-          <div className="mt-4 flex min-h-0 flex-1 flex-col justify-between sm:mt-5">
-            <div className="min-h-0 flex-1 overflow-y-auto pr-1">
-              <div className="flex flex-wrap items-center gap-2">
-                {item.year_label && (
-                  <span className="inline-block rounded-full bg-[#1a1a1a] px-2.5 py-0.5 font-mono text-[11px] font-bold tracking-wider text-white sm:text-xs">
-                    {item.year_label}
-                  </span>
-                )}
-                <h3 className="font-['Times_New_Roman',Times,serif] text-xl font-bold leading-snug text-[#111] sm:text-2xl">
-                  {item.title}
-                </h3>
-              </div>
+          {/* Bottom Story Section: Title fixed, ONLY story text scrolls */}
+          <div className="mt-4 flex min-h-0 flex-1 flex-col sm:mt-5">
+            <div className="flex shrink-0 flex-wrap items-center gap-2">
+              {item.year_label && (
+                <span className="inline-block rounded-full bg-[#1a1a1a] px-2.5 py-0.5 font-mono text-[11px] font-bold tracking-wider text-white sm:text-xs">
+                  {item.year_label}
+                </span>
+              )}
+              <h3 className="font-['Times_New_Roman',Times,serif] text-xl font-bold leading-snug text-[#111] sm:text-2xl">
+                {item.title}
+              </h3>
+            </div>
 
+            {/* Scrollable Story Box (photo & title stay fixed) */}
+            <div
+              onTouchStart={(e) => e.stopPropagation()}
+              onTouchEnd={(e) => e.stopPropagation()}
+              className="mt-2.5 min-h-0 flex-1 overflow-y-auto overscroll-contain touch-pan-y pr-2 select-text [scrollbar-width:thin] [scrollbar-color:rgba(0,0,0,0.28)_transparent]"
+            >
               {item.story ? (
-                <p className="mt-2.5 whitespace-pre-line text-sm leading-relaxed text-neutral-700 sm:text-[15px] sm:leading-7">
+                <p className="whitespace-pre-line text-sm leading-relaxed text-neutral-700 sm:text-[15px] sm:leading-7">
                   {item.story}
                 </p>
               ) : (
-                <p className="mt-2 text-xs italic text-neutral-400">
+                <p className="text-xs italic text-neutral-400">
                   {isBangla
                     ? "বাদশা এম্পায়ারের একটি স্মরণীয় মুহূর্ত।"
                     : "A proud milestone from the journey of Badsha Empire."}
@@ -117,7 +122,7 @@ function MagazinePageFace({
             </div>
 
             {/* Clean Editorial Page Footer */}
-            <div className="mt-3 flex items-center justify-between gap-2 border-t border-black/10 pt-2.5 text-[11px] tracking-[0.14em] text-neutral-500">
+            <div className="mt-3 flex shrink-0 items-center justify-between gap-2 border-t border-black/10 pt-2.5 text-[11px] tracking-[0.14em] text-neutral-500">
               <span className="truncate font-semibold uppercase">
                 History of Badsha Empire
               </span>
