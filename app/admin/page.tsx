@@ -3,7 +3,15 @@
 /* eslint-disable @next/next/no-img-element */
 
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
+import { upload } from "@vercel/blob/client";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  type ChangeEvent,
+  type FormEvent,
+} from "react";
 import type { BrandWithBikes, MotorcycleStatus, MotorcycleWithMedia } from "@/lib/db";
 import { formatPrice, isLogoImage } from "../components/BikePost";
 
@@ -117,6 +125,7 @@ export default function AdminPage() {
   >(null);
   const [form, setForm] = useState<BikeFormState>(() => emptyForm([]));
   const [saving, setSaving] = useState(false);
+  const [uploadingMedia, setUploadingMedia] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<number | null>(null);
 
@@ -248,6 +257,69 @@ export default function AdminPage() {
       brand_id: match ? String(match.id) : "",
       brand_logo: match?.logo_url ?? prev.brand_logo,
     }));
+  }
+
+  async function handleFileUpload(
+    e: ChangeEvent<HTMLInputElement>,
+    kind: "image" | "video"
+  ) {
+    const files = Array.from(e.target.files ?? []);
+    e.target.value = "";
+    if (files.length === 0) return;
+
+    setFormError(null);
+    const uploadedUrls: string[] = [];
+
+    try {
+      for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+        setUploadingMedia(
+          `Uploading ${kind === "image" ? "photo" : "video"} ${i + 1}/${files.length}...`
+        );
+        const safeName = file.name.replace(/[^a-zA-Z0-9._-]+/g, "-");
+        const folder = kind === "image" ? "bikes/photos" : "bikes/videos";
+        const blob = await upload(`${folder}/${safeName}`, file, {
+          access: "public",
+          handleUploadUrl: "/api/admin/upload",
+        });
+        uploadedUrls.push(blob.url);
+      }
+
+      if (uploadedUrls.length > 0) {
+        setForm((prev) => {
+          const field = kind === "image" ? "imagesText" : "videosText";
+          const existing = prev[field]
+            .split(/\r?\n/)
+            .map((s) => s.trim())
+            .filter(Boolean);
+          return {
+            ...prev,
+            [field]: [...existing, ...uploadedUrls].join("\n"),
+          };
+        });
+        showToast(
+          "ok",
+          `Uploaded ${uploadedUrls.length} ${kind === "image" ? "photo(s)" : "video(s)"}! Click Save to publish.`
+        );
+      }
+    } catch (err) {
+      setFormError(
+        err instanceof Error ? err.message : "Failed to upload file."
+      );
+    } finally {
+      setUploadingMedia(null);
+    }
+  }
+
+  function removePreviewImage(indexToRemove: number) {
+    setForm((prev) => {
+      const next = prev.imagesText
+        .split(/\r?\n/)
+        .map((s) => s.trim())
+        .filter(Boolean)
+        .filter((_, idx) => idx !== indexToRemove);
+      return { ...prev, imagesText: next.join("\n") };
+    });
   }
 
   async function handleSaveBike(e: FormEvent<HTMLFormElement>) {
@@ -1064,44 +1136,95 @@ export default function AdminPage() {
 
               {/* Photos */}
               <div>
-                <label className="mb-1 block text-xs font-bold uppercase text-white/65">
-                  Photos (one URL or /bikes/... path per line)
-                </label>
+                <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
+                  <label className="text-xs font-bold uppercase text-white/65">
+                    Photos ({previewImages.length})
+                  </label>
+                  <label
+                    className={`elev-primary inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#0095f6] px-3 py-1.5 text-xs font-bold text-white transition hover:bg-[#1877f2] ${
+                      uploadingMedia ? "pointer-events-none opacity-60" : ""
+                    }`}
+                  >
+                    <span>📷 Upload Photos</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      multiple
+                      disabled={Boolean(uploadingMedia)}
+                      onChange={(e) => handleFileUpload(e, "image")}
+                      className="hidden"
+                    />
+                  </label>
+                </div>
+
+                {uploadingMedia && (
+                  <p className="mb-2 rounded-lg bg-[#0095f6]/15 px-3 py-2 text-xs font-semibold text-[#4db5ff]">
+                    {uploadingMedia}
+                  </p>
+                )}
+
+                {previewImages.length > 0 && (
+                  <div className="mb-2 flex gap-2 overflow-x-auto pb-1 pt-1">
+                    {previewImages.map((src, i) => (
+                      <div key={`${src}-${i}`} className="relative shrink-0">
+                        <img
+                          src={src}
+                          alt={`Preview ${i + 1}`}
+                          className="h-16 w-16 rounded-lg border border-white/15 bg-black object-cover"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => removePreviewImage(i)}
+                          title="Remove photo"
+                          className="absolute -right-1.5 -top-1.5 flex h-5 w-5 cursor-pointer items-center justify-center rounded-full bg-rose-600 text-[10px] font-bold text-white shadow hover:bg-rose-500"
+                        >
+                          ✕
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
                 <textarea
-                  rows={4}
+                  rows={3}
                   value={form.imagesText}
                   onChange={(e) =>
                     setForm((p) => ({ ...p, imagesText: e.target.value }))
                   }
-                  placeholder={"/bikes/photo1.jpg\n/bikes/photo2.jpg"}
+                  placeholder={"Upload photos above, or paste URLs / /bikes/... paths (one per line)"}
                   className={`${inputClass} font-mono text-xs`}
                 />
-                {previewImages.length > 0 && (
-                  <div className="mt-2 flex gap-2 overflow-x-auto pb-1">
-                    {previewImages.map((src, i) => (
-                      <img
-                        key={`${src}-${i}`}
-                        src={src}
-                        alt={`Preview ${i + 1}`}
-                        className="h-14 w-14 shrink-0 rounded-lg border border-white/15 bg-black object-cover"
-                      />
-                    ))}
-                  </div>
-                )}
               </div>
 
               {/* Videos */}
               <div>
-                <label className="mb-1 block text-xs font-bold uppercase text-white/65">
-                  Videos (one URL or /bikes/... path per line)
-                </label>
+                <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
+                  <label className="text-xs font-bold uppercase text-white/65">
+                    Videos
+                  </label>
+                  <label
+                    className={`elev-btn-dark inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#333] bg-[#222] px-3 py-1.5 text-xs font-bold text-white transition hover:bg-[#2d2d2d] ${
+                      uploadingMedia ? "pointer-events-none opacity-60" : ""
+                    }`}
+                  >
+                    <span>🎬 Upload Videos</span>
+                    <input
+                      type="file"
+                      accept="video/*"
+                      multiple
+                      disabled={Boolean(uploadingMedia)}
+                      onChange={(e) => handleFileUpload(e, "video")}
+                      className="hidden"
+                    />
+                  </label>
+                </div>
                 <textarea
                   rows={2}
                   value={form.videosText}
                   onChange={(e) =>
                     setForm((p) => ({ ...p, videosText: e.target.value }))
                   }
-                  placeholder="/bikes/Suzuki.mp4"
+                  placeholder="Upload videos above, or paste URLs / /bikes/... paths"
                   className={`${inputClass} font-mono text-xs`}
                 />
               </div>
@@ -1125,7 +1248,7 @@ export default function AdminPage() {
               </button>
               <button
                 type="submit"
-                disabled={saving}
+                disabled={saving || Boolean(uploadingMedia)}
                 className="elev-primary cursor-pointer rounded-xl bg-[#0095f6] px-5 py-2 text-sm font-bold text-white transition hover:bg-[#1877f2] disabled:opacity-60"
               >
                 {saving
