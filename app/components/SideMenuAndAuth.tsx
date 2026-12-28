@@ -78,12 +78,12 @@ export function SideMenuDrawer({
           }`}
         >
           <div className="flex min-w-0 items-center gap-2.5">
-            <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-tr from-[#feda75] via-[#d62976] to-[#4f5bd5] p-[2px]">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-tr from-[#feda75] via-[#d62976] to-[#4f5bd5] p-[2px]">
               <span className="flex h-full w-full items-center justify-center overflow-hidden rounded-full bg-[#a8102a]">
                 <img
                   src="/logo-badsha.png"
                   alt="Badsha Logo"
-                  className="h-full w-full scale-110 object-contain p-0.5"
+                  className="h-full w-full object-contain p-1"
                 />
               </span>
             </span>
