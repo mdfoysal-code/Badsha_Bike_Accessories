@@ -31,11 +31,15 @@ export default function ImageLightbox({
   initialIndex,
   title,
   onClose,
+  onOpenDetails,
+  detailsLabel = "Details",
 }: {
   media: MotorcycleMediaItem[];
   initialIndex: number;
   title: string;
   onClose: () => void;
+  onOpenDetails?: () => void;
+  detailsLabel?: string;
 }) {
   const safeInitial = clamp(initialIndex, 0, Math.max(0, media.length - 1));
   const [index, setIndex] = useState(safeInitial);
@@ -300,26 +304,40 @@ export default function ImageLightbox({
           <p className="truncate text-sm font-semibold opacity-90">{title}</p>
         </div>
 
-        <button
-          type="button"
-          onClick={handleClose}
-          aria-label="Close image viewer"
-          className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-white/15 text-white transition hover:bg-white/25"
-        >
-          <svg
-            className="h-5 w-5"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-            strokeWidth={2.5}
+        <div className="flex shrink-0 items-center gap-2">
+          {onOpenDetails && (
+            <button
+              type="button"
+              onClick={() => {
+                onCloseRef.current();
+                onOpenDetails();
+              }}
+              className="cursor-pointer rounded-xl bg-[#0095f6] px-4 py-2 text-xs font-bold text-white shadow-[0_0_20px_rgba(0,149,246,0.45)] transition hover:bg-[#1877f2] sm:text-sm"
+            >
+              {detailsLabel}
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={handleClose}
+            aria-label="Close image viewer"
+            className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-white/15 text-white transition hover:bg-white/25"
           >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              d="M6 18L18 6M6 6l12 12"
-            />
-          </svg>
-        </button>
+            <svg
+              className="h-5 w-5"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              strokeWidth={2.5}
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M6 18L18 6M6 6l12 12"
+              />
+            </svg>
+          </button>
+        </div>
       </div>
 
       {/* Main Zoomable / Swipeable Stage */}

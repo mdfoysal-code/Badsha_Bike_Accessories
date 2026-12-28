@@ -360,6 +360,8 @@ export default function BikeShowcase3D({
           initialIndex={0}
           title={`${lightboxBike.brand} ${lightboxBike.model_name}`}
           onClose={() => setLightboxBike(null)}
+          onOpenDetails={() => onOpenDetails(lightboxBike)}
+          detailsLabel={t.details}
         />
       )}
     </>
