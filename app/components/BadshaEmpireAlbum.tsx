@@ -253,7 +253,11 @@ export default function BadshaEmpireAlbum({
       <div
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
-        className="relative mx-auto flex h-[560px] w-full items-stretch drop-shadow-[12px_20px_32px_rgba(255,255,255,0.65)] sm:h-[660px] md:h-[760px]"
+        className={`relative mx-auto flex h-[560px] w-full items-stretch rounded-l-[16px] rounded-r-[5px] sm:h-[660px] md:h-[760px] ${
+          isDark
+            ? "shadow-[9px_16px_32px_0px_rgba(0,0,0,0.66),3px_6px_14px_0px_rgba(0,0,0,0.45)]"
+            : "shadow-[8px_14px_24px_0px_rgba(255,255,255,0.46),3px_6px_12px_0px_rgba(255,255,255,0.32),0_2px_8px_rgba(0,0,0,0.10)]"
+        }`}
         style={{ perspective: "2200px" }}
       >
         {/* Left Rolled Cylindrical Page Spine (matching the reference photo) */}

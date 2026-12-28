@@ -54,10 +54,12 @@ function getCircularOffset(idx: number, active: number, total: number): number {
 
 export default function BikeShowcase3D({
   bikes,
+  isDark,
   isBangla,
   onOpenDetails,
 }: {
   bikes: MotorcycleWithMedia[];
+  isDark: boolean;
   isBangla: boolean;
   onOpenDetails: (bike: MotorcycleWithMedia) => void;
 }) {
@@ -203,8 +205,12 @@ export default function BikeShowcase3D({
                   aria-label={`${bike.brand} ${bike.model_name}`}
                   className={`group absolute left-1/2 top-[46%] h-[270px] w-[245px] cursor-pointer overflow-hidden rounded-2xl border bg-[#0b0f13] text-left transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] sm:h-[345px] sm:w-[315px] md:h-[400px] md:w-[365px] ${
                     isCenter
-                      ? "border-white/50 shadow-[12px_20px_42px_0px_rgba(255,255,255,0.55),5px_9px_18px_0px_rgba(255,255,255,0.35)]"
-                      : "border-white/25 shadow-[8px_14px_26px_0px_rgba(255,255,255,0.32)] hover:border-white/40"
+                      ? isDark
+                        ? "border-white/35 shadow-[9px_16px_34px_0px_rgba(0,0,0,0.72),3px_6px_14px_0px_rgba(0,0,0,0.50)]"
+                        : "border-white/50 shadow-[8px_14px_26px_0px_rgba(255,255,255,0.46),3px_6px_12px_0px_rgba(255,255,255,0.30)]"
+                      : isDark
+                        ? "border-white/15 shadow-[6px_10px_22px_0px_rgba(0,0,0,0.55)] hover:border-white/30"
+                        : "border-white/25 shadow-[5px_9px_18px_0px_rgba(255,255,255,0.28)] hover:border-white/40"
                   }`}
                   style={{
                     transform: `translate3d(-50%, -50%, ${tz}px) translateX(${tx}%) rotateY(${ry}deg) rotateX(${rx}deg) scale(${scale})`,
@@ -298,7 +304,11 @@ export default function BikeShowcase3D({
         {/* Glassmorphism Active Bike Panel: Brand/Model + Price (left) & Details (right) */}
         <div
           key={activeBike.id}
-          className="relative z-30 mx-auto mt-3 max-w-2xl rounded-2xl border border-white/25 bg-black/50 p-3.5 shadow-[10px_16px_32px_0px_rgba(255,255,255,0.42),4px_7px_14px_0px_rgba(255,255,255,0.26)] backdrop-blur-xl sm:p-4"
+          className={`relative z-30 mx-auto mt-3 max-w-2xl rounded-2xl border border-white/20 bg-black/55 p-3.5 backdrop-blur-sm sm:p-4 ${
+            isDark
+              ? "shadow-[7px_12px_24px_0px_rgba(0,0,0,0.62)]"
+              : "shadow-[7px_12px_22px_0px_rgba(255,255,255,0.38)]"
+          }`}
         >
           <div className="flex min-w-0 items-center gap-3">
             <BrandLogoBadge

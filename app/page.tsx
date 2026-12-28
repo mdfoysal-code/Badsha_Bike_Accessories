@@ -356,9 +356,9 @@ export default function Home() {
       comingSoon: "Coming soon",
     };
 
-  const pillClass = `inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold backdrop-blur-md transition-all duration-200 hover:-translate-y-[1px] active:translate-y-0 sm:text-sm ${isDark
-      ? "elev-btn-dark border-[#262626] bg-black/75 text-[#f5f5f5] hover:bg-[#262626]"
-      : "elev-btn-light border-[#dbdbdb] bg-white/85 text-[#000000] hover:bg-[#efefef]"
+  const pillClass = `inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold backdrop-blur-sm transition-all duration-200 hover:-translate-y-[1px] active:translate-y-0 sm:text-sm ${isDark
+      ? "elev-btn-dark border-[#262626] bg-black/80 text-[#f5f5f5] hover:bg-[#262626]"
+      : "elev-btn-light border-[#dbdbdb] bg-white/90 text-[#000000] hover:bg-[#efefef]"
     }`;
 
   return (
@@ -366,8 +366,8 @@ export default function Home() {
       className={`relative min-h-screen w-full overflow-x-hidden transition-colors duration-300 ${isDark ? "text-[#f5f5f5]" : "text-[#000000]"
         }`}
     >
-      {/* Clear Sea Beach Background (no blur) */}
-      <div className="pointer-events-none fixed inset-0 -z-10">
+      {/* Clear Sea Beach Background (GPU-promoted for silky smooth scrolling) */}
+      <div className="pointer-events-none fixed inset-0 -z-10 transform-gpu will-change-transform">
         <Image
           src="/beach-bg.jpg"
           alt="Sea beach background"
@@ -408,7 +408,13 @@ export default function Home() {
               }}
               className="flex min-w-0 cursor-pointer items-center gap-2.5 text-left"
             >
-              <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-tr from-[#feda75] via-[#d62976] to-[#4f5bd5] p-[2px] shadow-[6px_10px_20px_0px_rgba(255,255,255,0.65)] sm:h-14 sm:w-14">
+              <span
+                className={`flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-tr from-[#feda75] via-[#d62976] to-[#4f5bd5] p-[2px] sm:h-14 sm:w-14 ${
+                  isDark
+                    ? "shadow-[4px_8px_16px_0px_rgba(0,0,0,0.62)]"
+                    : "shadow-[4px_7px_14px_0px_rgba(255,255,255,0.48)]"
+                }`}
+              >
                 <span className="flex h-full w-full items-center justify-center overflow-hidden rounded-full bg-black">
                   <img
                     src="/logo-badsha.png"
@@ -739,7 +745,9 @@ export default function Home() {
               <button
                 type="button"
                 onClick={() => openView("second-hand")}
-                className="elev-hero group relative col-span-2 h-[420px] cursor-pointer overflow-hidden rounded-2xl border border-white/15 bg-black text-left transition-all duration-300 hover:-translate-y-0.5 sm:h-[460px] md:col-span-1 md:row-span-2 md:h-auto md:min-h-[480px]"
+                className={`${
+                  isDark ? "elev-hero-dark" : "elev-hero-light"
+                } group relative col-span-2 h-[420px] cursor-pointer overflow-hidden rounded-2xl border border-white/15 bg-black text-left transition-all duration-300 hover:-translate-y-0.5 sm:h-[460px] md:col-span-1 md:row-span-2 md:h-auto md:min-h-[480px]`}
               >
                 <SmartImage
                   src="/categories/second-hand.jpg"
@@ -768,7 +776,9 @@ export default function Home() {
               <button
                 type="button"
                 onClick={() => openView("electric")}
-                className="elev-hero group relative h-40 cursor-pointer overflow-hidden rounded-2xl border border-white/15 bg-black text-left transition-all duration-300 hover:-translate-y-0.5 sm:h-48 md:h-auto"
+                className={`${
+                  isDark ? "elev-hero-dark" : "elev-hero-light"
+                } group relative h-40 cursor-pointer overflow-hidden rounded-2xl border border-white/15 bg-black text-left transition-all duration-300 hover:-translate-y-0.5 sm:h-48 md:h-auto`}
               >
                 <SmartImage
                   src="/categories/electric.jpg"
@@ -789,7 +799,9 @@ export default function Home() {
               <button
                 type="button"
                 onClick={() => openView("parts")}
-                className="elev-hero group relative h-40 cursor-pointer overflow-hidden rounded-2xl border border-white/15 bg-black text-left transition-all duration-300 hover:-translate-y-0.5 sm:h-48 md:h-auto"
+                className={`${
+                  isDark ? "elev-hero-dark" : "elev-hero-light"
+                } group relative h-40 cursor-pointer overflow-hidden rounded-2xl border border-white/15 bg-black text-left transition-all duration-300 hover:-translate-y-0.5 sm:h-48 md:h-auto`}
               >
                 <SmartImage
                   src="/categories/parts.jpg"
@@ -810,9 +822,9 @@ export default function Home() {
             {/* Random Available bikes section (PDF Page 1) */}
             <section aria-label="Random available bikes">
               <h2
-                className={`mb-4 inline-block rounded-lg border px-4 py-1.5 text-xl font-extrabold backdrop-blur-xl sm:text-2xl ${isDark
-                    ? "elev-surface-dark border-[#262626] bg-black/75 text-white"
-                    : "elev-surface-light border-[#dbdbdb] bg-white/85 text-black"
+                className={`mb-4 inline-block rounded-lg border px-4 py-1.5 text-xl font-extrabold backdrop-blur-sm sm:text-2xl ${isDark
+                    ? "elev-surface-dark border-[#262626] bg-black/80 text-white"
+                    : "elev-surface-light border-[#dbdbdb] bg-white/90 text-black"
                   }`}
               >
                 {t.randomTitle}
@@ -848,6 +860,7 @@ export default function Home() {
               ) : (
                 <BikeShowcase3D
                   bikes={randomAvailableBikes}
+                  isDark={isDark}
                   isBangla={isBangla}
                   onOpenDetails={openDetails}
                 />
@@ -857,9 +870,9 @@ export default function Home() {
             {/* Happy Customers 3D Flipbook Album */}
             <section aria-label="Happy customers" className="pt-2">
               <h2
-                className={`mb-5 inline-block rounded-lg border px-4 py-1.5 text-xl font-extrabold backdrop-blur-xl sm:text-2xl ${isDark
-                    ? "elev-surface-dark border-[#262626] bg-black/75 text-white"
-                    : "elev-surface-light border-[#dbdbdb] bg-white/85 text-black"
+                className={`mb-5 inline-block rounded-lg border px-4 py-1.5 text-xl font-extrabold backdrop-blur-sm sm:text-2xl ${isDark
+                    ? "elev-surface-dark border-[#262626] bg-black/80 text-white"
+                    : "elev-surface-light border-[#dbdbdb] bg-white/90 text-black"
                   }`}
               >
                 {t.happyCustomersTitle}
@@ -875,9 +888,9 @@ export default function Home() {
             {/* History of Badsha Empire Lay-Flat Photo Album */}
             <section aria-label="History of Badsha Empire" className="pt-4">
               <h2
-                className={`mb-5 inline-block rounded-lg border px-4 py-1.5 text-xl font-extrabold backdrop-blur-xl sm:text-2xl ${isDark
-                    ? "elev-surface-dark border-[#262626] bg-black/75 text-white"
-                    : "elev-surface-light border-[#dbdbdb] bg-white/85 text-black"
+                className={`mb-5 inline-block rounded-lg border px-4 py-1.5 text-xl font-extrabold backdrop-blur-sm sm:text-2xl ${isDark
+                    ? "elev-surface-dark border-[#262626] bg-black/80 text-white"
+                    : "elev-surface-light border-[#dbdbdb] bg-white/90 text-black"
                   }`}
               >
                 {t.empireHistoryTitle}
