@@ -13,6 +13,7 @@ import HappyCustomersBook, {
 import BadshaEmpireAlbum, {
   type EmpireHistoryItem,
 } from "./components/BadshaEmpireAlbum";
+import SmartImage from "./components/SmartImage";
 import {
   AboutModal,
   BikeDetailsModal,
@@ -71,11 +72,11 @@ function CompactBikeCard({
     >
       <div className="relative aspect-square w-full overflow-hidden bg-black">
         {thumb ? (
-          <img
+          <SmartImage
             src={thumb}
             alt={bike.model_name}
-            loading="lazy"
-            className={`h-full w-full transition-transform duration-300 group-hover:scale-105 ${
+            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 25vw, 20vw"
+            className={`transition-transform duration-300 group-hover:scale-105 ${
               isLogoImage(thumb) ? "bg-white object-contain p-5" : "object-cover"
             }`}
           />
@@ -762,10 +763,12 @@ export default function Home() {
                 onClick={() => openView("second-hand")}
                 className="elev-hero group relative col-span-2 h-[420px] cursor-pointer overflow-hidden rounded-2xl border border-white/15 bg-black text-left transition-all duration-300 hover:-translate-y-0.5 sm:h-[460px] md:col-span-1 md:row-span-2 md:h-auto md:min-h-[480px]"
               >
-                <img
+                <SmartImage
                   src="/categories/second-hand.jpg"
                   alt="Second-hand bike"
-                  className="absolute inset-0 h-full w-full object-cover object-[center_58%] transition-transform duration-500 group-hover:scale-105"
+                  priority
+                  sizes="(max-width: 768px) 100vw, 50vw"
+                  className="object-cover object-[center_58%] transition-transform duration-500 group-hover:scale-105"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-black/35" />
                 <div className="absolute inset-0 flex flex-col justify-between p-5 sm:p-6">
@@ -789,10 +792,12 @@ export default function Home() {
                 onClick={() => openView("electric")}
                 className="elev-hero group relative h-40 cursor-pointer overflow-hidden rounded-2xl border border-white/15 bg-black text-left transition-all duration-300 hover:-translate-y-0.5 sm:h-48 md:h-auto"
               >
-                <img
+                <SmartImage
                   src="/categories/electric.jpg"
                   alt="Electric bike"
-                  className="absolute inset-0 h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
+                  priority
+                  sizes="(max-width: 768px) 50vw, 50vw"
+                  className="object-cover object-center transition-transform duration-500 group-hover:scale-105"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent" />
                 <div className="absolute inset-0 flex items-end p-4 sm:p-5">
@@ -808,10 +813,12 @@ export default function Home() {
                 onClick={() => openView("parts")}
                 className="elev-hero group relative h-40 cursor-pointer overflow-hidden rounded-2xl border border-white/15 bg-black text-left transition-all duration-300 hover:-translate-y-0.5 sm:h-48 md:h-auto"
               >
-                <img
+                <SmartImage
                   src="/categories/parts.jpg"
                   alt="Bike parts"
-                  className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  priority
+                  sizes="(max-width: 768px) 50vw, 50vw"
+                  className="object-cover transition-transform duration-500 group-hover:scale-105"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent" />
                 <div className="absolute inset-0 flex items-end p-4 sm:p-5">

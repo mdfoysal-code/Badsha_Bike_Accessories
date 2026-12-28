@@ -2,8 +2,9 @@
 
 /* eslint-disable @next/next/no-img-element */
 
-import { useCallback, useRef, useState, type TouchEvent as ReactTouchEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type TouchEvent as ReactTouchEvent } from "react";
 import ImageLightbox from "./ImageLightbox";
+import SmartImage from "./SmartImage";
 
 export interface EmpireHistoryItem {
   id: number;
@@ -43,12 +44,11 @@ function LayFlatPage({
       {/* Lay-flat full-bleed photo with subtle glossy highlight & spine curve */}
       {page.kind === "entry" ? (
         <>
-          <img
+          <SmartImage
             src={page.item.photo_url}
             alt={page.item.title}
-            loading="lazy"
-            draggable={false}
-            className="absolute inset-0 h-full w-full object-cover object-center"
+            sizes="(max-width: 768px) 48vw, 460px"
+            className="object-cover object-center"
           />
 
           {/* Bottom soft gradient for title / year / story */}
@@ -167,6 +167,23 @@ export default function BadshaEmpireAlbum({
   const flipTimerRef = useRef<number | null>(null);
 
   const safeSpread = Math.min(spread, totalSpreads - 1);
+
+  // Preload adjacent spread photos in the background so page flips are instant
+  useEffect(() => {
+    const adjacentIndices = [
+      (safeSpread + 1) * 2,
+      (safeSpread + 1) * 2 + 1,
+      (safeSpread - 1) * 2,
+      (safeSpread - 1) * 2 + 1,
+    ];
+    for (const idx of adjacentIndices) {
+      const p = pages[idx];
+      if (p?.kind === "entry" && p.item.photo_url) {
+        const preloader = new window.Image();
+        preloader.src = p.item.photo_url;
+      }
+    }
+  }, [safeSpread, entries.length]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const triggerFlip = useCallback(
     (dir: "next" | "prev") => {

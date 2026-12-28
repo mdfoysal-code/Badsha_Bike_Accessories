@@ -2,8 +2,9 @@
 
 /* eslint-disable @next/next/no-img-element */
 
-import { useCallback, useRef, useState, type TouchEvent as ReactTouchEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type TouchEvent as ReactTouchEvent } from "react";
 import ImageLightbox from "./ImageLightbox";
+import SmartImage from "./SmartImage";
 
 export interface HappyCustomerItem {
   id: number;
@@ -55,12 +56,11 @@ function BookPageContent({
       {/* Main Photo / Cover */}
       {page.kind === "customer" ? (
         <div className="relative min-h-0 flex-1 overflow-hidden bg-[#eae7df] shadow-[inset_0_0_0_1px_rgba(0,0,0,0.06)]">
-          <img
+          <SmartImage
             src={page.item.photo_url}
             alt={page.item.customer_name}
-            loading="lazy"
-            draggable={false}
-            className="absolute inset-0 h-full w-full object-cover object-center transition-transform duration-500"
+            sizes="(max-width: 768px) 46vw, 420px"
+            className="object-cover object-center transition-transform duration-500"
           />
           {onZoom && (
             <button
@@ -177,6 +177,23 @@ export default function HappyCustomersBook({
   const flipTimerRef = useRef<number | null>(null);
 
   const safeSpread = Math.min(spread, totalSpreads - 1);
+
+  // Preload adjacent spread photos in the background so page flips are instant
+  useEffect(() => {
+    const adjacentIndices = [
+      (safeSpread + 1) * 2,
+      (safeSpread + 1) * 2 + 1,
+      (safeSpread - 1) * 2,
+      (safeSpread - 1) * 2 + 1,
+    ];
+    for (const idx of adjacentIndices) {
+      const p = pages[idx];
+      if (p?.kind === "customer" && p.item.photo_url) {
+        const preloader = new window.Image();
+        preloader.src = p.item.photo_url;
+      }
+    }
+  }, [safeSpread, customers.length]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const triggerFlip = useCallback(
     (dir: "next" | "prev") => {

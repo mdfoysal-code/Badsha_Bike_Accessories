@@ -1,7 +1,5 @@
 "use client";
 
-/* eslint-disable @next/next/no-img-element */
-
 import {
   useCallback,
   useMemo,
@@ -14,6 +12,7 @@ import type { MotorcycleWithMedia } from "@/lib/db";
 import { formatPrice, isLogoImage } from "./BikePost";
 import { BrandLogoBadge } from "./BikeModals";
 import ImageLightbox from "./ImageLightbox";
+import SmartImage from "./SmartImage";
 
 const BRAND_GLOW: Record<string, { primary: string; secondary: string }> = {
   yamaha: { primary: "rgba(29, 114, 255, 0.42)", secondary: "rgba(0, 198, 255, 0.22)" },
@@ -214,11 +213,12 @@ export default function BikeShowcase3D({
                   }}
                 >
                   {thumb ? (
-                    <img
+                    <SmartImage
                       src={thumb}
                       alt={bike.model_name}
-                      draggable={false}
-                      className={`h-full w-full transition-transform duration-500 ${
+                      priority={isCenter}
+                      sizes="(max-width: 640px) 260px, (max-width: 768px) 330px, 380px"
+                      className={`transition-transform duration-500 ${
                         isCenter ? "group-hover:scale-105" : ""
                       } ${
                         isLogoImage(thumb)

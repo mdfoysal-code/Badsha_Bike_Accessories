@@ -8,12 +8,12 @@ interface PresetConfig {
 }
 
 const PRESETS: Record<ImagePreset, PresetConfig> = {
-  // 1:1 square for bike cards & 3D showcase
-  bike: { width: 1200, height: 1200, focalY: 0.5 },
+  // 1:1 square for bike cards & 3D showcase (lean HD WebP)
+  bike: { width: 960, height: 960, focalY: 0.5 },
   // Portrait editorial book page (slightly top-biased so faces are never cropped out)
-  "happy-customer": { width: 960, height: 1200, focalY: 0.32 },
+  "happy-customer": { width: 800, height: 1000, focalY: 0.32 },
   // Lay-flat half-spread album page
-  "empire-history": { width: 1080, height: 1260, focalY: 0.4 },
+  "empire-history": { width: 900, height: 1050, focalY: 0.4 },
 };
 
 function loadImage(file: File): Promise<HTMLImageElement> {
@@ -80,14 +80,24 @@ export async function normalizeImageForUpload(
     ctx.imageSmoothingQuality = "high";
     ctx.drawImage(img, cropX, cropY, cropW, cropH, 0, 0, targetW, targetH);
 
-    const blob = await new Promise<Blob | null>((resolve) =>
-      canvas.toBlob((b) => resolve(b), "image/jpeg", 0.88)
+    // Prefer WebP (~60-70% smaller than JPEG at identical sharpness); fallback to JPEG
+    let outputType = "image/webp";
+    let outputExt = "webp";
+    let blob = await new Promise<Blob | null>((resolve) =>
+      canvas.toBlob((b) => resolve(b), "image/webp", 0.82)
     );
+    if (!blob || blob.type !== "image/webp") {
+      outputType = "image/jpeg";
+      outputExt = "jpg";
+      blob = await new Promise<Blob | null>((resolve) =>
+        canvas.toBlob((b) => resolve(b), "image/jpeg", 0.84)
+      );
+    }
     if (!blob) return file;
 
     const baseName = file.name.replace(/\.[^.]+$/, "");
-    return new File([blob], `${baseName}.jpg`, {
-      type: "image/jpeg",
+    return new File([blob], `${baseName}.${outputExt}`, {
+      type: outputType,
       lastModified: Date.now(),
     });
   } catch {
