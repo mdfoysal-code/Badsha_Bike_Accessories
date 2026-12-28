@@ -206,11 +206,11 @@ export default function BikeShowcase3D({
                   className={`group absolute left-1/2 top-[46%] h-[270px] w-[245px] cursor-pointer overflow-hidden rounded-2xl border bg-[#0b0f13] text-left transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] sm:h-[345px] sm:w-[315px] md:h-[400px] md:w-[365px] ${
                     isCenter
                       ? isDark
-                        ? "border-white/35 shadow-[9px_16px_34px_0px_rgba(0,0,0,0.72),3px_6px_14px_0px_rgba(0,0,0,0.50)]"
-                        : "border-white/50 shadow-[8px_14px_26px_0px_rgba(255,255,255,0.46),3px_6px_12px_0px_rgba(255,255,255,0.30)]"
+                        ? "border-white/35 shadow-[10px_18px_36px_0px_rgba(0,0,0,0.75),4px_8px_16px_0px_rgba(0,0,0,0.52)]"
+                        : "border-white/65 shadow-[10px_16px_32px_0px_rgba(255,255,255,0.72),4px_7px_16px_0px_rgba(255,255,255,0.52)]"
                       : isDark
                         ? "border-white/15 shadow-[6px_10px_22px_0px_rgba(0,0,0,0.55)] hover:border-white/30"
-                        : "border-white/25 shadow-[5px_9px_18px_0px_rgba(255,255,255,0.28)] hover:border-white/40"
+                        : "border-white/40 shadow-[7px_12px_24px_0px_rgba(255,255,255,0.50)] hover:border-white/60"
                   }`}
                   style={{
                     transform: `translate3d(-50%, -50%, ${tz}px) translateX(${tx}%) rotateY(${ry}deg) rotateX(${rx}deg) scale(${scale})`,
@@ -281,7 +281,9 @@ export default function BikeShowcase3D({
                 type="button"
                 onClick={goPrev}
                 aria-label={t.prev}
-                className="elev-btn-dark absolute left-1 top-1/2 z-40 flex h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-black/55 text-white backdrop-blur-md transition-all duration-200 hover:scale-105 hover:bg-white/20 sm:left-2 sm:h-11 sm:w-11"
+                className={`${
+                  isDark ? "elev-btn-dark" : "elev-btn-light"
+                } absolute left-1 top-1/2 z-40 flex h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-white/25 bg-black/55 text-white backdrop-blur-sm transition-all duration-200 hover:scale-105 hover:bg-white/20 sm:left-2 sm:h-11 sm:w-11`}
               >
                 <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.4}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
@@ -291,7 +293,9 @@ export default function BikeShowcase3D({
                 type="button"
                 onClick={goNext}
                 aria-label={t.next}
-                className="elev-btn-dark absolute right-1 top-1/2 z-40 flex h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-black/55 text-white backdrop-blur-md transition-all duration-200 hover:scale-105 hover:bg-white/20 sm:right-2 sm:h-11 sm:w-11"
+                className={`${
+                  isDark ? "elev-btn-dark" : "elev-btn-light"
+                } absolute right-1 top-1/2 z-40 flex h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-white/25 bg-black/55 text-white backdrop-blur-sm transition-all duration-200 hover:scale-105 hover:bg-white/20 sm:right-2 sm:h-11 sm:w-11`}
               >
                 <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.4}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
@@ -304,10 +308,10 @@ export default function BikeShowcase3D({
         {/* Glassmorphism Active Bike Panel: Brand/Model + Price (left) & Details (right) */}
         <div
           key={activeBike.id}
-          className={`relative z-30 mx-auto mt-3 max-w-2xl rounded-2xl border border-white/20 bg-black/55 p-3.5 backdrop-blur-sm sm:p-4 ${
+          className={`relative z-30 mx-auto mt-3 max-w-2xl rounded-2xl border p-3.5 backdrop-blur-sm sm:p-4 ${
             isDark
-              ? "shadow-[7px_12px_24px_0px_rgba(0,0,0,0.62)]"
-              : "shadow-[7px_12px_22px_0px_rgba(255,255,255,0.38)]"
+              ? "border-white/20 bg-black/55 shadow-[8px_14px_28px_0px_rgba(0,0,0,0.68),3px_6px_12px_0px_rgba(0,0,0,0.48)]"
+              : "border-white/55 bg-black/55 shadow-[8px_14px_28px_0px_rgba(255,255,255,0.70),3px_6px_14px_0px_rgba(255,255,255,0.50)]"
           }`}
         >
           <div className="flex min-w-0 items-center gap-3">
