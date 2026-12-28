@@ -34,6 +34,56 @@ interface SpecRow {
   value: string;
 }
 
+/** Compact position input: typing e.g. 3 into item #7 inserts it at #3 and shifts #3→#4, #4→#5... */
+function PositionInput({
+  position,
+  total,
+  onMoveTo,
+  compact = false,
+}: {
+  position: number;
+  total: number;
+  onMoveTo: (targetOneBased: number) => void;
+  compact?: boolean;
+}) {
+  const [editingValue, setEditingValue] = useState<string | null>(null);
+  const displayValue = editingValue ?? String(position);
+
+  function commit() {
+    const raw = editingValue;
+    setEditingValue(null);
+    if (raw === null) return;
+    const parsed = parseInt(raw.trim(), 10);
+    if (!Number.isFinite(parsed)) return;
+    const clamped = Math.max(1, Math.min(total, parsed));
+    if (clamped !== position) {
+      onMoveTo(clamped);
+    }
+  }
+
+  return (
+    <input
+      type="text"
+      inputMode="numeric"
+      value={displayValue}
+      onFocus={() => setEditingValue(String(position))}
+      onChange={(e) => setEditingValue(e.target.value.replace(/\D/g, ""))}
+      onBlur={commit}
+      onKeyDown={(e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          (e.currentTarget as HTMLInputElement).blur();
+        }
+      }}
+      title={`Position ${position} of ${total} — type a number and press Enter`}
+      aria-label={`Position ${position} of ${total}`}
+      className={`rounded-lg border border-[#323232] bg-[#181818] text-center font-mono font-bold text-[#4db5ff] outline-none transition focus:border-[#0095f6] ${
+        compact ? "w-9 py-0.5 text-[11px]" : "w-11 py-1 text-xs"
+      }`}
+    />
+  );
+}
+
 interface BikeFormState {
   brand: string;
   brand_id: string;
@@ -389,29 +439,35 @@ export default function AdminPage() {
   }
 
   function movePreviewImage(idx: number, dir: -1 | 1) {
+    movePreviewImageTo(idx, idx + 1 + dir);
+  }
+
+  function movePreviewImageTo(fromIdx: number, targetOneBased: number) {
     setForm((prev) => {
       const arr = prev.imagesText
         .split(/\r?\n/)
         .map((s) => s.trim())
         .filter(Boolean);
-      const target = idx + dir;
-      if (target < 0 || target >= arr.length) return prev;
-      [arr[idx], arr[target]] = [arr[target], arr[idx]];
+      const targetIdx = Math.max(0, Math.min(arr.length - 1, targetOneBased - 1));
+      if (targetIdx === fromIdx) return prev;
+      const [moved] = arr.splice(fromIdx, 1);
+      arr.splice(targetIdx, 0, moved);
       return { ...prev, imagesText: arr.join("\n") };
     });
   }
 
-  async function reorderList<T extends { id: number }>(
+  async function moveListItemTo<T extends { id: number }>(
     table: "motorcycles" | "happy_customers" | "empire_history",
     items: T[],
     setItems: (next: T[]) => void,
-    idx: number,
-    dir: -1 | 1
+    fromIdx: number,
+    targetOneBased: number
   ) {
-    const target = idx + dir;
-    if (target < 0 || target >= items.length) return;
+    const targetIdx = Math.max(0, Math.min(items.length - 1, targetOneBased - 1));
+    if (targetIdx === fromIdx) return;
     const next = [...items];
-    [next[idx], next[target]] = [next[target], next[idx]];
+    const [moved] = next.splice(fromIdx, 1);
+    next.splice(targetIdx, 0, moved);
     setItems(next);
     try {
       const res = await fetch("/api/admin/reorder", {
@@ -428,11 +484,21 @@ export default function AdminPage() {
         await loadAll();
         return;
       }
-      showToast("ok", "Order updated on live site!");
+      showToast("ok", `Moved to #${targetIdx + 1} on live site!`);
     } catch {
       showToast("err", "Network error while saving order.");
       await loadAll();
     }
+  }
+
+  async function reorderList<T extends { id: number }>(
+    table: "motorcycles" | "happy_customers" | "empire_history",
+    items: T[],
+    setItems: (next: T[]) => void,
+    idx: number,
+    dir: -1 | 1
+  ) {
+    await moveListItemTo(table, items, setItems, idx, idx + 1 + dir);
   }
 
   async function handleSaveBike(e: FormEvent<HTMLFormElement>) {
@@ -1304,6 +1370,19 @@ export default function AdminPage() {
                         <div className="flex items-center gap-1.5">
                           {!search.trim() && (
                             <>
+                              <PositionInput
+                                position={bikes.indexOf(bike) + 1}
+                                total={bikes.length}
+                                onMoveTo={(target) =>
+                                  moveListItemTo(
+                                    "motorcycles",
+                                    bikes,
+                                    setBikes,
+                                    bikes.indexOf(bike),
+                                    target
+                                  )
+                                }
+                              />
                               <button
                                 type="button"
                                 disabled={bikes.indexOf(bike) <= 0}
@@ -1458,6 +1537,19 @@ export default function AdminPage() {
                         )}
                       </div>
                       <div className="flex shrink-0 items-center gap-1.5">
+                        <PositionInput
+                          position={idx + 1}
+                          total={customers.length}
+                          onMoveTo={(target) =>
+                            moveListItemTo(
+                              "happy_customers",
+                              customers,
+                              setCustomers,
+                              idx,
+                              target
+                            )
+                          }
+                        />
                         <button
                           type="button"
                           disabled={idx === 0}
@@ -1553,6 +1645,19 @@ export default function AdminPage() {
                         )}
                       </div>
                       <div className="flex shrink-0 items-center gap-1.5">
+                        <PositionInput
+                          position={idx + 1}
+                          total={historyEntries.length}
+                          onMoveTo={(target) =>
+                            moveListItemTo(
+                              "empire_history",
+                              historyEntries,
+                              setHistoryEntries,
+                              idx,
+                              target
+                            )
+                          }
+                        />
                         <button
                           type="button"
                           disabled={idx === 0}
@@ -1924,6 +2029,14 @@ export default function AdminPage() {
                             >
                               ←
                             </button>
+                            <PositionInput
+                              position={i + 1}
+                              total={previewImages.length}
+                              compact
+                              onMoveTo={(target) =>
+                                movePreviewImageTo(i, target)
+                              }
+                            />
                             <button
                               type="button"
                               disabled={i === previewImages.length - 1}
