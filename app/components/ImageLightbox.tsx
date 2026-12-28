@@ -364,7 +364,7 @@ export default function ImageLightbox({
             autoPlay
             className="max-h-full max-w-full object-contain"
           />
-        ) : (
+        ) : scale > 1.01 ? (
           <img
             key={current.media_url}
             src={current.media_url}
@@ -376,6 +376,65 @@ export default function ImageLightbox({
             }}
             className="max-h-full max-w-full object-contain will-change-transform"
           />
+        ) : (
+          /* Instagram-style live side-by-side track: prev / current / next move together with your finger */
+          <div
+            className="relative flex h-full w-full items-center justify-center will-change-transform"
+            style={{
+              transform: `translate3d(${dragOffsetX}px, 0, 0)`,
+              transition: isDragging
+                ? "none"
+                : "transform 240ms cubic-bezier(0.22, 1, 0.36, 1)",
+            }}
+          >
+            {index > 0 && media[index - 1] && (
+              <div className="pointer-events-none absolute inset-0 flex -translate-x-full items-center justify-center pr-3">
+                {media[index - 1].media_type === "video" ? (
+                  <video
+                    src={media[index - 1].media_url}
+                    muted
+                    preload="metadata"
+                    className="max-h-full max-w-full object-contain"
+                  />
+                ) : (
+                  <img
+                    src={media[index - 1].media_url}
+                    alt={`${title} ${index}`}
+                    draggable={false}
+                    className="max-h-full max-w-full object-contain"
+                  />
+                )}
+              </div>
+            )}
+
+            <img
+              key={current.media_url}
+              src={current.media_url}
+              alt={`${title} ${index + 1}`}
+              draggable={false}
+              className="max-h-full max-w-full object-contain"
+            />
+
+            {index < media.length - 1 && media[index + 1] && (
+              <div className="pointer-events-none absolute inset-0 flex translate-x-full items-center justify-center pl-3">
+                {media[index + 1].media_type === "video" ? (
+                  <video
+                    src={media[index + 1].media_url}
+                    muted
+                    preload="metadata"
+                    className="max-h-full max-w-full object-contain"
+                  />
+                ) : (
+                  <img
+                    src={media[index + 1].media_url}
+                    alt={`${title} ${index + 2}`}
+                    draggable={false}
+                    className="max-h-full max-w-full object-contain"
+                  />
+                )}
+              </div>
+            )}
+          </div>
         )}
 
         {/* Left / Right Arrows */}

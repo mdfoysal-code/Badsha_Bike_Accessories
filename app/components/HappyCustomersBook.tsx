@@ -63,6 +63,7 @@ export default function HappyCustomersBook({
   const [exitingIndex, setExitingIndex] = useState<number | null>(null);
   const [exitDir, setExitDir] = useState<"left" | "right">("right");
   const [isHolding, setIsHolding] = useState(false);
+  const [dragX, setDragX] = useState(0);
   const [zoomIndex, setZoomIndex] = useState<number | null>(null);
 
   const exitTimerRef = useRef<number | null>(null);
@@ -120,6 +121,7 @@ export default function HappyCustomersBook({
 
   function handlePointerDown(e: ReactPointerEvent<HTMLDivElement>) {
     setIsHolding(true);
+    setDragX(0);
     pointerDownRef.current = {
       x: e.clientX,
       y: e.clientY,
@@ -127,8 +129,19 @@ export default function HappyCustomersBook({
     };
   }
 
+  function handlePointerMove(e: ReactPointerEvent<HTMLDivElement>) {
+    const start = pointerDownRef.current;
+    if (!start || exitingIndex !== null) return;
+    const dx = e.clientX - start.x;
+    const dy = e.clientY - start.y;
+    if (Math.abs(dx) > 6 && Math.abs(dx) > Math.abs(dy)) {
+      setDragX(dx);
+    }
+  }
+
   function handlePointerUp(e: ReactPointerEvent<HTMLDivElement>) {
     setIsHolding(false);
+    setDragX(0);
     const start = pointerDownRef.current;
     pointerDownRef.current = null;
     if (!start) return;
@@ -158,6 +171,7 @@ export default function HappyCustomersBook({
 
   function handlePointerCancel() {
     setIsHolding(false);
+    setDragX(0);
     pointerDownRef.current = null;
   }
 
@@ -208,6 +222,7 @@ export default function HappyCustomersBook({
       {/* Stacked Mirrored Polaroid Stage */}
       <div
         onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onPointerLeave={handlePointerCancel}
         onPointerCancel={handlePointerCancel}
@@ -231,9 +246,12 @@ export default function HappyCustomersBook({
               ? -layer * 6
               : layer * 6;
 
+          const isDraggingTop = isTop && dragX !== 0;
           const transform = isExiting
             ? `translate3d(${exitDir === "right" ? "165%" : "-165%"}, -26px, 0) rotate(${exitDir === "right" ? 24 : -24}deg) scale(0.95)`
-            : `translate3d(${restingTranslateX}px, ${restingTranslateY}px, 0) rotate(${restingRotate}deg) scale(${restingScale})`;
+            : isDraggingTop
+              ? `translate3d(${dragX}px, ${-Math.min(18, Math.abs(dragX) * 0.08)}px, 0) rotate(${restingRotate + dragX * 0.06}deg) scale(1)`
+              : `translate3d(${restingTranslateX}px, ${restingTranslateY}px, 0) rotate(${restingRotate}deg) scale(${restingScale})`;
 
           const zIndex = 30 - layer * 5;
           // Keep every Polaroid 100% opaque (solid paper) so the card behind never bleeds through
@@ -247,8 +265,9 @@ export default function HappyCustomersBook({
                 opacity: 1,
                 filter: `brightness(${brightness})`,
                 zIndex,
-                transition:
-                  "transform 520ms cubic-bezier(0.22, 1, 0.36, 1), filter 350ms ease, box-shadow 300ms ease",
+                transition: isDraggingTop
+                  ? "none"
+                  : "transform 520ms cubic-bezier(0.22, 1, 0.36, 1), filter 350ms ease, box-shadow 300ms ease",
               }}
               className={`absolute w-[300px] rounded-[5px] bg-white p-3.5 pb-12 sm:w-[390px] sm:p-4 sm:pb-14 md:w-[440px] md:p-5 md:pb-16 ${
                 isTop

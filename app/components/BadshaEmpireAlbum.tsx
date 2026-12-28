@@ -1,12 +1,6 @@
 "use client";
 
-import {
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-  type TouchEvent as ReactTouchEvent,
-} from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import ImageLightbox from "./ImageLightbox";
 import SmartImage from "./SmartImage";
 
@@ -45,7 +39,7 @@ function MagazinePageFace({
 
       {item ? (
         <div className="flex h-full min-h-0 flex-col p-4 pl-6 sm:p-7 sm:pl-10">
-          {/* Top Big Photo Area (~62% height) — tap/click to zoom */}
+          {/* Top Big Photo Area — tap/click to zoom */}
           <div
             onClick={(e) => {
               e.stopPropagation();
@@ -65,7 +59,7 @@ function MagazinePageFace({
             <SmartImage
               src={item.photo_url}
               alt={item.title}
-              priority
+              priority={pageNum <= 2}
               sizes="(max-width: 640px) 88vw, (max-width: 768px) 540px, 640px"
               className="object-cover object-center transition-transform duration-500 group-hover:scale-[1.03]"
             />
@@ -85,11 +79,7 @@ function MagazinePageFace({
             </div>
 
             {/* Scrollable Story Box (photo & title stay fixed) */}
-            <div
-              onTouchStart={(e) => e.stopPropagation()}
-              onTouchEnd={(e) => e.stopPropagation()}
-              className="mt-2.5 min-h-0 flex-1 overflow-y-auto overscroll-contain touch-pan-y pr-2 select-text [scrollbar-width:thin] [scrollbar-color:rgba(0,0,0,0.28)_transparent]"
-            >
+            <div className="mt-2.5 min-h-0 flex-1 overflow-y-auto overscroll-contain touch-pan-y pr-2 select-text [scrollbar-width:thin] [scrollbar-color:rgba(0,0,0,0.28)_transparent]">
               {item.story ? (
                 <p className="whitespace-pre-line text-sm leading-relaxed text-neutral-700 sm:text-[15px] sm:leading-7">
                   {item.story}
@@ -140,49 +130,31 @@ export default function BadshaEmpireAlbum({
   isBangla: boolean;
 }) {
   const count = entries.length;
+  const scrollerRef = useRef<HTMLDivElement | null>(null);
   const [pageIndex, setPageIndex] = useState(0);
-  const [flipState, setFlipState] = useState<{
-    dir: "next" | "prev";
-    fromIdx: number;
-    toIdx: number;
-    active: boolean;
-  } | null>(null);
   const [zoomIndex, setZoomIndex] = useState<number | null>(null);
-
-  const touchStartXRef = useRef<number | null>(null);
-  const flipTimerRef = useRef<number | null>(null);
 
   const safeIndex = count > 0 ? Math.min(pageIndex, count - 1) : 0;
 
-  const triggerFlip = useCallback(
-    (dir: "next" | "prev") => {
-      if (flipState || count <= 1) return;
-      const target = dir === "next" ? safeIndex + 1 : safeIndex - 1;
-      if (target < 0 || target >= count) return;
+  const handleScroll = useCallback(() => {
+    const el = scrollerRef.current;
+    if (!el || el.clientWidth === 0 || count === 0) return;
+    const idx = Math.round(el.scrollLeft / el.clientWidth);
+    setPageIndex(Math.max(0, Math.min(idx, count - 1)));
+  }, [count]);
 
-      setFlipState({
-        dir,
-        fromIdx: safeIndex,
-        toIdx: target,
-        active: false,
-      });
-
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          setFlipState((prev) => (prev ? { ...prev, active: true } : null));
-        });
-      });
-
-      if (flipTimerRef.current) window.clearTimeout(flipTimerRef.current);
-      flipTimerRef.current = window.setTimeout(() => {
-        setPageIndex(target);
-        setFlipState(null);
-      }, 640);
+  const goToPage = useCallback(
+    (target: number) => {
+      const el = scrollerRef.current;
+      if (!el || count === 0) return;
+      const clamped = Math.max(0, Math.min(target, count - 1));
+      el.scrollTo({ left: clamped * el.clientWidth, behavior: "smooth" });
+      setPageIndex(clamped);
     },
-    [count, flipState, safeIndex]
+    [count]
   );
 
-  // Preload next & previous page photos so page flips are instant
+  // Preload adjacent page photos so swiping is instant
   useEffect(() => {
     if (count <= 1) return;
     for (const idx of [safeIndex + 1, safeIndex - 1]) {
@@ -193,36 +165,8 @@ export default function BadshaEmpireAlbum({
     }
   }, [count, entries, safeIndex]);
 
-  useEffect(() => {
-    return () => {
-      if (flipTimerRef.current) window.clearTimeout(flipTimerRef.current);
-    };
-  }, []);
-
-  function handleTouchStart(e: ReactTouchEvent<HTMLDivElement>) {
-    if (e.touches.length !== 1) return;
-    touchStartXRef.current = e.touches[0].clientX;
-  }
-
-  function handleTouchEnd(e: ReactTouchEvent<HTMLDivElement>) {
-    if (touchStartXRef.current === null || e.changedTouches.length === 0) return;
-    const dx = e.changedTouches[0].clientX - touchStartXRef.current;
-    touchStartXRef.current = null;
-    if (dx < -45) triggerFlip("next");
-    else if (dx > 45) triggerFlip("prev");
-  }
-
-  const baseIdx =
-    flipState && flipState.dir === "next" ? flipState.toIdx : safeIndex;
-  const baseItem = count > 0 ? entries[baseIdx] : null;
-
-  const flipFrontItem =
-    flipState && count > 0
-      ? entries[flipState.dir === "next" ? flipState.fromIdx : flipState.toIdx]
-      : null;
-
-  const canPrev = safeIndex > 0 && !flipState;
-  const canNext = safeIndex < count - 1 && !flipState;
+  const canPrev = safeIndex > 0;
+  const canNext = safeIndex < count - 1;
 
   const lightboxMedia = entries.map((e) => ({
     media_type: "image" as const,
@@ -231,21 +175,18 @@ export default function BadshaEmpireAlbum({
 
   return (
     <div className="mx-auto w-full max-w-[440px] sm:max-w-[580px] md:max-w-[700px]">
-      {/* Strictly Fixed-Size Rolled-Spine Magazine Book (never stretches/shrinks with text length) */}
+      {/* Strictly Fixed-Size Rolled-Spine Magazine Book with Instagram-style live side-by-side page swipe */}
       <div
-        onTouchStart={handleTouchStart}
-        onTouchEnd={handleTouchEnd}
         className={`relative mx-auto flex h-[560px] w-full items-stretch rounded-l-[16px] rounded-r-[5px] sm:h-[660px] md:h-[760px] ${
           isDark
             ? "shadow-[-9px_-16px_32px_0px_rgba(0,0,0,0.66),-3px_-6px_14px_0px_rgba(0,0,0,0.45)]"
             : "shadow-[-8px_-14px_24px_0px_rgba(255,255,255,0.46),-3px_-6px_12px_0px_rgba(255,255,255,0.32),0_2px_8px_rgba(0,0,0,0.10)]"
         }`}
-        style={{ perspective: "2200px" }}
       >
-        {/* Left Rolled Cylindrical Page Spine (matching the reference photo) */}
+        {/* Left Rolled Cylindrical Page Spine */}
         <div
           aria-hidden="true"
-          onClick={() => canPrev && triggerFlip("prev")}
+          onClick={() => canPrev && goToPage(safeIndex - 1)}
           title={canPrev ? (isBangla ? "আগের পাতা" : "Previous page") : undefined}
           className={`relative z-30 w-10 shrink-0 rounded-l-[16px] rounded-r-[4px] sm:w-14 md:w-16 ${
             canPrev ? "cursor-pointer" : ""
@@ -258,9 +199,8 @@ export default function BadshaEmpireAlbum({
           }}
         />
 
-        {/* Right Main Flat White Page + Stacked Right Edges */}
+        {/* Right Main Flat White Page + Stacked Right Edges + Live Horizontal Snap Scroller */}
         <div className="relative h-full min-h-0 flex-1 rounded-r-[5px] bg-white pr-[7px] sm:pr-[10px]">
-          {/* Stacked paper edge lines on far right */}
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-y-[2px] right-0 w-[7px] rounded-r-[4px] sm:w-[10px]"
@@ -270,60 +210,37 @@ export default function BadshaEmpireAlbum({
             }}
           />
 
-          {/* Underlying Static Page */}
-          <div className="relative h-full w-full overflow-hidden rounded-r-[3px]">
-            <MagazinePageFace
-              item={baseItem}
-              pageNum={baseIdx + 1}
-              totalPages={Math.max(1, count)}
-              isBangla={isBangla}
-              onZoom={() => count > 0 && setZoomIndex(baseIdx)}
-            />
-          </div>
-
-          {/* 3D Turning Page Leaf (hinged at the left rolled spine) */}
-          {flipState && flipFrontItem && (
-            <div
-              className="pointer-events-none absolute inset-y-0 left-0 right-[7px] z-20 origin-left transition-transform duration-[620ms] ease-[cubic-bezier(0.45,0.05,0.25,1)] sm:right-[10px]"
-              style={{
-                transformStyle: "preserve-3d",
-                transform:
-                  flipState.dir === "next"
-                    ? flipState.active
-                      ? "rotateY(-165deg)"
-                      : "rotateY(0deg)"
-                    : flipState.active
-                      ? "rotateY(0deg)"
-                      : "rotateY(-165deg)",
-              }}
-            >
-              {/* Front of turning page */}
-              <div
-                className="absolute inset-0 overflow-hidden rounded-r-[3px] shadow-[-10px_0_30px_rgba(0,0,0,0.3)]"
-                style={{ backfaceVisibility: "hidden" }}
-              >
+          <div
+            ref={scrollerRef}
+            onScroll={handleScroll}
+            className="flex h-full w-full snap-x snap-mandatory overflow-x-auto rounded-r-[3px] scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          >
+            {count === 0 ? (
+              <div className="h-full w-full shrink-0 snap-center">
                 <MagazinePageFace
-                  item={flipFrontItem}
-                  pageNum={
-                    (flipState.dir === "next"
-                      ? flipState.fromIdx
-                      : flipState.toIdx) + 1
-                  }
-                  totalPages={Math.max(1, count)}
+                  item={null}
+                  pageNum={1}
+                  totalPages={1}
                   isBangla={isBangla}
                 />
               </div>
-
-              {/* Clean white back of turning paper leaf */}
-              <div
-                className="absolute inset-0 rounded-l-[3px] bg-gradient-to-l from-[#f7f6f2] via-[#ecebe6] to-[#deddd7] shadow-[10px_0_30px_rgba(0,0,0,0.25)]"
-                style={{
-                  backfaceVisibility: "hidden",
-                  transform: "rotateY(180deg)",
-                }}
-              />
-            </div>
-          )}
+            ) : (
+              entries.map((entry, idx) => (
+                <div
+                  key={entry.id}
+                  className="h-full w-full shrink-0 snap-center"
+                >
+                  <MagazinePageFace
+                    item={entry}
+                    pageNum={idx + 1}
+                    totalPages={count}
+                    isBangla={isBangla}
+                    onZoom={() => setZoomIndex(idx)}
+                  />
+                </div>
+              ))
+            )}
+          </div>
         </div>
       </div>
 
@@ -331,7 +248,7 @@ export default function BadshaEmpireAlbum({
       <div className="mt-5 flex items-center justify-center gap-3">
         <button
           type="button"
-          onClick={() => triggerFlip("prev")}
+          onClick={() => goToPage(safeIndex - 1)}
           disabled={!canPrev}
           aria-label="Previous history page"
           className={`inline-flex cursor-pointer items-center gap-1.5 rounded-xl border px-4 py-2 text-xs font-bold backdrop-blur-md transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-35 sm:text-sm ${
@@ -368,7 +285,7 @@ export default function BadshaEmpireAlbum({
 
         <button
           type="button"
-          onClick={() => triggerFlip("next")}
+          onClick={() => goToPage(safeIndex + 1)}
           disabled={!canNext}
           aria-label="Next history page"
           className={`inline-flex cursor-pointer items-center gap-1.5 rounded-xl border px-4 py-2 text-xs font-bold backdrop-blur-md transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-35 sm:text-sm ${
