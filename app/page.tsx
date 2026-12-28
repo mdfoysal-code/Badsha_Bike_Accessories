@@ -408,7 +408,7 @@ export default function Home() {
               }}
               className="flex min-w-0 cursor-pointer items-center gap-2.5 text-left"
             >
-              <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-tr from-[#feda75] via-[#d62976] to-[#4f5bd5] p-[2px] shadow-[0_10px_22px_-4px_rgba(0,0,0,0.48)] sm:h-14 sm:w-14">
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-tr from-[#feda75] via-[#d62976] to-[#4f5bd5] p-[2px] shadow-[6px_10px_20px_0px_rgba(255,255,255,0.65)] sm:h-14 sm:w-14">
                 <span className="flex h-full w-full items-center justify-center overflow-hidden rounded-full bg-black">
                   <img
                     src="/logo-badsha.png"

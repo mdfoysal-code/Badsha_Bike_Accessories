@@ -253,7 +253,7 @@ export default function BadshaEmpireAlbum({
       <div
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
-        className="relative mx-auto flex h-[560px] w-full items-stretch drop-shadow-[0_26px_55px_rgba(0,0,0,0.52)] sm:h-[660px] md:h-[760px]"
+        className="relative mx-auto flex h-[560px] w-full items-stretch drop-shadow-[12px_20px_32px_rgba(255,255,255,0.65)] sm:h-[660px] md:h-[760px]"
         style={{ perspective: "2200px" }}
       >
         {/* Left Rolled Cylindrical Page Spine (matching the reference photo) */}

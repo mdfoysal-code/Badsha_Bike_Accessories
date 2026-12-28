@@ -158,7 +158,7 @@ export default function HappyCustomersBook({
   if (count === 0) {
     return (
       <div className="mx-auto flex max-w-md flex-col items-center py-6">
-        <div className="relative w-[260px] rotate-[4deg] rounded-[4px] bg-white p-3 pb-11 text-center shadow-[0_18px_42px_-10px_rgba(0,0,0,0.45)] sm:w-[300px] sm:p-4 sm:pb-12">
+        <div className="relative w-[260px] rotate-[4deg] rounded-[4px] bg-white p-3 pb-11 text-center shadow-[12px_20px_36px_0px_rgba(255,255,255,0.65),5px_9px_16px_0px_rgba(255,255,255,0.45)] sm:w-[300px] sm:p-4 sm:pb-12">
           <WashiTape mirrored={false} />
           <div className="flex aspect-square w-full flex-col items-center justify-center bg-[#f3f1eb] p-6 text-neutral-600">
             <p className="text-sm font-bold text-neutral-800">
@@ -239,8 +239,8 @@ export default function HappyCustomersBook({
               }}
               className={`absolute w-[300px] rounded-[5px] bg-white p-3.5 pb-12 sm:w-[390px] sm:p-4 sm:pb-14 md:w-[440px] md:p-5 md:pb-16 ${
                 isTop
-                  ? "shadow-[0_24px_55px_-10px_rgba(0,0,0,0.58),0_8px_22px_-6px_rgba(0,0,0,0.34)]"
-                  : "shadow-[0_14px_30px_-10px_rgba(0,0,0,0.42)]"
+                  ? "shadow-[12px_20px_38px_0px_rgba(255,255,255,0.68),5px_9px_18px_0px_rgba(255,255,255,0.48),0_2px_8px_rgba(0,0,0,0.12)]"
+                  : "shadow-[8px_14px_26px_0px_rgba(255,255,255,0.45),0_2px_6px_rgba(0,0,0,0.12)]"
               }`}
             >
               {/* Mirrored Washi Tape */}
