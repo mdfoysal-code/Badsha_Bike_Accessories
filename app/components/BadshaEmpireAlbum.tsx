@@ -200,7 +200,7 @@ export default function BadshaEmpireAlbum({
         />
 
         {/* Right Main Flat White Page + Stacked Right Edges + Live Horizontal Snap Scroller */}
-        <div className="relative h-full min-h-0 flex-1 rounded-r-[5px] bg-white pr-[7px] sm:pr-[10px]">
+        <div className="relative h-full min-h-0 min-w-0 flex-1 overflow-hidden rounded-r-[5px] bg-white pr-[7px] sm:pr-[10px]">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-y-[2px] right-0 w-[7px] rounded-r-[4px] sm:w-[10px]"
