@@ -15,6 +15,7 @@ import {
 import type { BrandWithBikes, MotorcycleStatus, MotorcycleWithMedia } from "@/lib/db";
 import { formatPrice, isLogoImage } from "../components/BikePost";
 import type { HappyCustomerItem } from "../components/HappyCustomersBook";
+import type { EmpireHistoryItem } from "../components/BadshaEmpireAlbum";
 
 interface BookingItem {
   id: number;
@@ -110,11 +111,14 @@ export default function AdminPage() {
   const [loginError, setLoginError] = useState<string | null>(null);
   const [loggingIn, setLoggingIn] = useState(false);
 
-  const [tab, setTab] = useState<"bikes" | "bookings" | "customers">("bikes");
+  const [tab, setTab] = useState<
+    "bikes" | "bookings" | "customers" | "history"
+  >("bikes");
   const [bikes, setBikes] = useState<MotorcycleWithMedia[]>([]);
   const [brands, setBrands] = useState<BrandWithBikes[]>([]);
   const [bookings, setBookings] = useState<BookingItem[]>([]);
   const [customers, setCustomers] = useState<HappyCustomerItem[]>([]);
+  const [historyEntries, setHistoryEntries] = useState<EmpireHistoryItem[]>([]);
   const [loading, setLoading] = useState(false);
   const [search, setSearch] = useState("");
   const [toast, setToast] = useState<{ type: "ok" | "err"; text: string } | null>(
@@ -159,6 +163,21 @@ export default function AdminPage() {
   const [customerError, setCustomerError] = useState<string | null>(null);
   const [busyCustomerId, setBusyCustomerId] = useState<number | null>(null);
 
+  // Empire History modal state
+  const [editingHistory, setEditingHistory] = useState<
+    EmpireHistoryItem | "new" | null
+  >(null);
+  const [historyForm, setHistoryForm] = useState({
+    title: "",
+    year_label: "",
+    story: "",
+    photo_url: "",
+  });
+  const [uploadingHistoryPhoto, setUploadingHistoryPhoto] = useState(false);
+  const [savingHistory, setSavingHistory] = useState(false);
+  const [historyError, setHistoryError] = useState<string | null>(null);
+  const [busyHistoryId, setBusyHistoryId] = useState<number | null>(null);
+
   const showToast = useCallback((type: "ok" | "err", text: string) => {
     setToast({ type, text });
     setTimeout(() => {
@@ -169,24 +188,27 @@ export default function AdminPage() {
   const loadAll = useCallback(async () => {
     try {
       setLoading(true);
-      const [bikesRes, brandsRes, bookingsRes, customersRes] = await Promise.all([
-        fetch("/api/motorcycles", { cache: "no-store" }),
-        fetch("/api/brands", { cache: "no-store" }),
-        fetch("/api/bookings", { cache: "no-store" }),
-        fetch("/api/happy-customers", { cache: "no-store" }),
-      ]);
+      const [bikesRes, brandsRes, bookingsRes, customersRes, historyRes] =
+        await Promise.all([
+          fetch("/api/motorcycles", { cache: "no-store" }),
+          fetch("/api/brands", { cache: "no-store" }),
+          fetch("/api/bookings", { cache: "no-store" }),
+          fetch("/api/happy-customers", { cache: "no-store" }),
+          fetch("/api/empire-history", { cache: "no-store" }),
+        ]);
 
       if (bookingsRes.status === 401) {
         setAuthenticated(false);
         return;
       }
 
-      const [bikesJson, brandsJson, bookingsJson, customersJson] =
+      const [bikesJson, brandsJson, bookingsJson, customersJson, historyJson] =
         await Promise.all([
           bikesRes.json(),
           brandsRes.json(),
           bookingsRes.json(),
           customersRes.json().catch(() => ({})),
+          historyRes.json().catch(() => ({})),
         ]);
 
       if (bikesRes.ok && Array.isArray(bikesJson.data)) {
@@ -200,6 +222,9 @@ export default function AdminPage() {
       }
       if (customersRes.ok && Array.isArray(customersJson.data)) {
         setCustomers(customersJson.data);
+      }
+      if (historyRes.ok && Array.isArray(historyJson.data)) {
+        setHistoryEntries(historyJson.data);
       }
     } catch {
       showToast("err", "Failed to load data from database.");
@@ -708,6 +733,128 @@ export default function AdminPage() {
     }
   }
 
+  function openNewHistoryModal() {
+    setHistoryForm({ title: "", year_label: "", story: "", photo_url: "" });
+    setHistoryError(null);
+    setEditingHistory("new");
+  }
+
+  function openEditHistoryModal(h: EmpireHistoryItem) {
+    setHistoryForm({
+      title: h.title,
+      year_label: h.year_label ?? "",
+      story: h.story ?? "",
+      photo_url: h.photo_url,
+    });
+    setHistoryError(null);
+    setEditingHistory(h);
+  }
+
+  async function handleHistoryPhotoUpload(e: ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+
+    setHistoryError(null);
+    setUploadingHistoryPhoto(true);
+    try {
+      const safeName = file.name.replace(/[^a-zA-Z0-9._-]+/g, "-");
+      const blob = await upload(`empire-history/${safeName}`, file, {
+        access: "public",
+        handleUploadUrl: "/api/admin/upload",
+      });
+      setHistoryForm((p) => ({ ...p, photo_url: blob.url }));
+      showToast("ok", "Photo uploaded! Click Save to publish.");
+    } catch (err) {
+      setHistoryError(
+        err instanceof Error ? err.message : "Failed to upload photo."
+      );
+    } finally {
+      setUploadingHistoryPhoto(false);
+    }
+  }
+
+  async function handleSaveHistory(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (!editingHistory) return;
+    setHistoryError(null);
+
+    if (!historyForm.title.trim()) {
+      setHistoryError("Title is required.");
+      return;
+    }
+    if (!historyForm.photo_url.trim()) {
+      setHistoryError("Please upload or paste a photo.");
+      return;
+    }
+
+    try {
+      setSavingHistory(true);
+      const isNew = editingHistory === "new";
+      const url = isNew
+        ? "/api/empire-history"
+        : `/api/empire-history/${editingHistory.id}`;
+      const res = await fetch(url, {
+        method: isNew ? "POST" : "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title: historyForm.title.trim(),
+          year_label: historyForm.year_label.trim() || null,
+          story: historyForm.story.trim() || null,
+          photo_url: historyForm.photo_url.trim(),
+        }),
+      });
+      const json = await res.json();
+      if (res.status === 401) {
+        setAuthenticated(false);
+        setEditingHistory(null);
+        return;
+      }
+      if (!res.ok) {
+        setHistoryError(json.error || "Failed to save history entry.");
+        return;
+      }
+      setEditingHistory(null);
+      showToast(
+        "ok",
+        isNew
+          ? "Added to History of Badsha Empire!"
+          : "Updated History entry!"
+      );
+      await loadAll();
+    } catch {
+      setHistoryError("Network error while saving.");
+    } finally {
+      setSavingHistory(false);
+    }
+  }
+
+  async function handleDeleteHistory(h: EmpireHistoryItem) {
+    const ok = window.confirm(
+      `Remove "${h.title}" from History of Badsha Empire?`
+    );
+    if (!ok) return;
+
+    try {
+      setBusyHistoryId(h.id);
+      const res = await fetch(`/api/empire-history/${h.id}`, {
+        method: "DELETE",
+      });
+      if (res.status === 401) {
+        setAuthenticated(false);
+        return;
+      }
+      if (!res.ok) {
+        showToast("err", "Failed to delete history entry.");
+        return;
+      }
+      setHistoryEntries((prev) => prev.filter((item) => item.id !== h.id));
+      showToast("ok", `Removed "${h.title}".`);
+    } finally {
+      setBusyHistoryId(null);
+    }
+  }
+
   const filteredBikes = useMemo(() => {
     const q = search.trim().toLowerCase();
     if (!q) return bikes;
@@ -962,6 +1109,17 @@ export default function AdminPage() {
             >
               Happy Customers ({customers.length})
             </button>
+            <button
+              type="button"
+              onClick={() => setTab("history")}
+              className={`cursor-pointer rounded-xl px-4 py-2 text-sm font-bold transition ${
+                tab === "history"
+                  ? "elev-primary bg-[#0095f6] text-white"
+                  : "elev-btn-dark border border-[#262626] bg-[#161616] text-white/75 hover:bg-[#222]"
+              }`}
+            >
+              Empire History ({historyEntries.length})
+            </button>
           </div>
 
           {tab === "bikes" && (
@@ -980,6 +1138,15 @@ export default function AdminPage() {
               className="elev-primary cursor-pointer rounded-xl bg-emerald-600 px-4 py-2 text-sm font-bold text-white transition hover:bg-emerald-500"
             >
               + Add Customer Photo
+            </button>
+          )}
+          {tab === "history" && (
+            <button
+              type="button"
+              onClick={openNewHistoryModal}
+              className="elev-primary cursor-pointer rounded-xl bg-emerald-600 px-4 py-2 text-sm font-bold text-white transition hover:bg-emerald-500"
+            >
+              + Add History Photo
             </button>
           )}
         </div>
@@ -1162,7 +1329,7 @@ export default function AdminPage() {
               ))
             )}
           </div>
-        ) : (
+        ) : tab === "customers" ? (
           /* Happy Customers Tab */
           <div className="space-y-3">
             {customers.length === 0 ? (
@@ -1210,6 +1377,67 @@ export default function AdminPage() {
                           type="button"
                           disabled={busyCustomerId === c.id}
                           onClick={() => handleDeleteCustomer(c)}
+                          className="elev-btn-dark cursor-pointer rounded-lg border border-rose-500/30 bg-rose-500/15 px-2.5 py-1 text-xs font-bold text-rose-400 transition hover:bg-rose-500/25 disabled:opacity-50"
+                        >
+                          Delete
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        ) : (
+          /* Badsha Empire History Tab */
+          <div className="space-y-3">
+            {historyEntries.length === 0 ? (
+              <div className="elev-surface-dark rounded-2xl border border-[#262626] bg-[#121212] p-10 text-center text-sm text-white/60">
+                No history photos yet. Click &ldquo;+ Add History Photo&rdquo;
+                to build your History of Badsha Empire album!
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+                {historyEntries.map((h, idx) => (
+                  <div
+                    key={h.id}
+                    className="elev-card-dark flex flex-col overflow-hidden rounded-2xl border border-[#262626] bg-[#121212]"
+                  >
+                    <div className="relative aspect-[4/3] w-full overflow-hidden bg-black">
+                      <img
+                        src={h.photo_url}
+                        alt={h.title}
+                        className="h-full w-full object-cover"
+                      />
+                      <span className="absolute left-2 top-2 rounded-full bg-black/70 px-2.5 py-0.5 font-mono text-[11px] font-bold text-white backdrop-blur-sm">
+                        {h.year_label
+                          ? `${h.year_label} · Page ${String(idx + 1).padStart(2, "0")}`
+                          : `Page ${String(idx + 1).padStart(2, "0")}`}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between gap-2 p-3.5">
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-bold text-white">
+                          {h.title}
+                        </p>
+                        {h.story && (
+                          <p className="line-clamp-1 text-xs text-white/55">
+                            {h.story}
+                          </p>
+                        )}
+                      </div>
+                      <div className="flex shrink-0 items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => openEditHistoryModal(h)}
+                          className="elev-primary cursor-pointer rounded-lg bg-[#0095f6] px-3 py-1 text-xs font-bold text-white transition hover:bg-[#1877f2]"
+                        >
+                          Edit
+                        </button>
+                        <button
+                          type="button"
+                          disabled={busyHistoryId === h.id}
+                          onClick={() => handleDeleteHistory(h)}
                           className="elev-btn-dark cursor-pointer rounded-lg border border-rose-500/30 bg-rose-500/15 px-2.5 py-1 text-xs font-bold text-rose-400 transition hover:bg-rose-500/25 disabled:opacity-50"
                         >
                           Delete
@@ -1896,6 +2124,169 @@ export default function AdminPage() {
                   ? "Saving..."
                   : editingCustomer === "new"
                     ? "Add to Book"
+                    : "Save Changes"}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* Add / Edit Badsha Empire History Modal */}
+      {editingHistory !== null && (
+        <div
+          className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4"
+          role="dialog"
+          aria-modal="true"
+        >
+          <div
+            className="absolute inset-0 bg-black/75 backdrop-blur-sm"
+            onClick={() => !savingHistory && setEditingHistory(null)}
+          />
+
+          <form
+            onSubmit={handleSaveHistory}
+            className="relative z-10 flex max-h-[92vh] w-full max-w-md flex-col overflow-hidden rounded-t-2xl border border-[#262626] bg-[#121212] text-white shadow-2xl sm:rounded-2xl"
+          >
+            <div className="flex items-center justify-between border-b border-[#262626] px-5 py-3.5">
+              <h2 className="text-base font-extrabold">
+                {editingHistory === "new"
+                  ? "Add Empire History Photo"
+                  : `Edit History #${editingHistory.id}`}
+              </h2>
+              <button
+                type="button"
+                disabled={savingHistory}
+                onClick={() => setEditingHistory(null)}
+                className="elev-btn-dark flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-[#262626] text-white hover:bg-[#363636]"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="flex-1 space-y-3.5 overflow-y-auto px-5 py-4">
+              <div>
+                <div className="mb-1.5 flex items-center justify-between">
+                  <label className="text-xs font-bold uppercase text-white/65">
+                    Album Photo *
+                  </label>
+                  <label
+                    className={`elev-primary inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#0095f6] px-3 py-1.5 text-xs font-bold text-white transition hover:bg-[#1877f2] ${
+                      uploadingHistoryPhoto
+                        ? "pointer-events-none opacity-60"
+                        : ""
+                    }`}
+                  >
+                    <span>
+                      {uploadingHistoryPhoto
+                        ? "Uploading..."
+                        : "📷 Upload Photo"}
+                    </span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      disabled={uploadingHistoryPhoto}
+                      onChange={handleHistoryPhotoUpload}
+                      className="hidden"
+                    />
+                  </label>
+                </div>
+
+                {historyForm.photo_url && (
+                  <img
+                    src={historyForm.photo_url}
+                    alt="History preview"
+                    className="mb-2 h-40 w-full rounded-xl border border-white/15 bg-black object-cover"
+                  />
+                )}
+
+                <input
+                  type="text"
+                  value={historyForm.photo_url}
+                  onChange={(e) =>
+                    setHistoryForm((p) => ({ ...p, photo_url: e.target.value }))
+                  }
+                  placeholder="Upload photo above or paste URL"
+                  className={`${inputClass} font-mono text-xs`}
+                  required
+                />
+              </div>
+
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <div className="sm:col-span-2">
+                  <label className="mb-1 block text-xs font-bold uppercase text-white/65">
+                    Title *
+                  </label>
+                  <input
+                    type="text"
+                    value={historyForm.title}
+                    onChange={(e) =>
+                      setHistoryForm((p) => ({ ...p, title: e.target.value }))
+                    }
+                    placeholder="e.g. Our First Showroom"
+                    className={inputClass}
+                    required
+                  />
+                </div>
+
+                <div>
+                  <label className="mb-1 block text-xs font-bold uppercase text-white/65">
+                    Year
+                  </label>
+                  <input
+                    type="text"
+                    value={historyForm.year_label}
+                    onChange={(e) =>
+                      setHistoryForm((p) => ({
+                        ...p,
+                        year_label: e.target.value,
+                      }))
+                    }
+                    placeholder="e.g. 2018"
+                    className={inputClass}
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="mb-1 block text-xs font-bold uppercase text-white/65">
+                  Story / Caption (optional)
+                </label>
+                <textarea
+                  rows={3}
+                  value={historyForm.story}
+                  onChange={(e) =>
+                    setHistoryForm((p) => ({ ...p, story: e.target.value }))
+                  }
+                  placeholder="Short memory or milestone story..."
+                  className={inputClass}
+                />
+              </div>
+
+              {historyError && (
+                <p className="rounded-lg bg-rose-500/15 px-3 py-2 text-xs font-semibold text-rose-400">
+                  {historyError}
+                </p>
+              )}
+            </div>
+
+            <div className="flex items-center justify-end gap-2 border-t border-[#262626] bg-[#0d0d0d] px-5 py-3">
+              <button
+                type="button"
+                disabled={savingHistory}
+                onClick={() => setEditingHistory(null)}
+                className="elev-btn-dark cursor-pointer rounded-xl border border-[#262626] bg-[#1a1a1a] px-4 py-2 text-sm font-semibold text-white hover:bg-[#262626]"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={savingHistory || uploadingHistoryPhoto}
+                className="elev-primary cursor-pointer rounded-xl bg-[#0095f6] px-5 py-2 text-sm font-bold text-white transition hover:bg-[#1877f2] disabled:opacity-60"
+              >
+                {savingHistory
+                  ? "Saving..."
+                  : editingHistory === "new"
+                    ? "Add to Album"
                     : "Save Changes"}
               </button>
             </div>

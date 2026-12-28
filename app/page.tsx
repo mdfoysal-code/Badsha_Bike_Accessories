@@ -10,6 +10,9 @@ import BikeShowcase3D from "./components/BikeShowcase3D";
 import HappyCustomersBook, {
   type HappyCustomerItem,
 } from "./components/HappyCustomersBook";
+import BadshaEmpireAlbum, {
+  type EmpireHistoryItem,
+} from "./components/BadshaEmpireAlbum";
 import {
   AboutModal,
   BikeDetailsModal,
@@ -109,6 +112,7 @@ export default function Home() {
   const [bikes, setBikes] = useState<MotorcycleWithMedia[]>([]);
   const [brands, setBrands] = useState<BrandWithBikes[]>([]);
   const [happyCustomers, setHappyCustomers] = useState<HappyCustomerItem[]>([]);
+  const [empireHistory, setEmpireHistory] = useState<EmpireHistoryItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -250,14 +254,17 @@ export default function Home() {
     async function loadData() {
       try {
         setLoading(true);
-        const [bikesRes, brandsRes, customersRes] = await Promise.all([
-          fetch("/api/motorcycles", { cache: "no-store" }),
-          fetch("/api/brands", { cache: "no-store" }),
-          fetch("/api/happy-customers", { cache: "no-store" }),
-        ]);
+        const [bikesRes, brandsRes, customersRes, historyRes] =
+          await Promise.all([
+            fetch("/api/motorcycles", { cache: "no-store" }),
+            fetch("/api/brands", { cache: "no-store" }),
+            fetch("/api/happy-customers", { cache: "no-store" }),
+            fetch("/api/empire-history", { cache: "no-store" }),
+          ]);
         const bikesJson = await bikesRes.json();
         const brandsJson = await brandsRes.json();
         const customersJson = await customersRes.json().catch(() => ({}));
+        const historyJson = await historyRes.json().catch(() => ({}));
         if (!bikesRes.ok) {
           throw new Error(bikesJson.error || "Failed to load motorcycles");
         }
@@ -266,6 +273,9 @@ export default function Home() {
           setBrands(Array.isArray(brandsJson.data) ? brandsJson.data : []);
           setHappyCustomers(
             Array.isArray(customersJson.data) ? customersJson.data : []
+          );
+          setEmpireHistory(
+            Array.isArray(historyJson.data) ? historyJson.data : []
           );
           setError(null);
         }
@@ -320,6 +330,7 @@ export default function Home() {
         bikeParts: "বাইক পার্টস",
         randomTitle: "র‍্যান্ডম উপলব্ধ বাইক",
         happyCustomersTitle: "সন্তুষ্ট কাস্টমাররা",
+        empireHistoryTitle: "বাদশা এম্পায়ারের ইতিহাস",
         back: "হোমে ফিরুন",
         loading: "লোড হচ্ছে...",
         empty: "এখনো কোনো বাইক যোগ করা হয়নি।",
@@ -338,6 +349,7 @@ export default function Home() {
         bikeParts: "Bike parts",
         randomTitle: "Random Available bikes",
         happyCustomersTitle: "Happy Customers",
+        empireHistoryTitle: "History of Badsha Empire",
         back: "Back to Home",
         loading: "Loading...",
         empty: "No bike posts in the database yet.",
@@ -875,6 +887,25 @@ export default function Home() {
 
               <HappyCustomersBook
                 customers={happyCustomers}
+                isDark={isDark}
+                isBangla={isBangla}
+              />
+            </section>
+
+            {/* History of Badsha Empire Lay-Flat Photo Album */}
+            <section aria-label="History of Badsha Empire" className="pt-4">
+              <h2
+                className={`mb-5 inline-block rounded-lg border px-4 py-1.5 text-xl font-extrabold backdrop-blur-xl sm:text-2xl ${
+                  isDark
+                    ? "elev-surface-dark border-[#262626] bg-black/75 text-white"
+                    : "elev-surface-light border-[#dbdbdb] bg-white/85 text-black"
+                }`}
+              >
+                {t.empireHistoryTitle}
+              </h2>
+
+              <BadshaEmpireAlbum
+                entries={empireHistory}
                 isDark={isDark}
                 isBangla={isBangla}
               />
