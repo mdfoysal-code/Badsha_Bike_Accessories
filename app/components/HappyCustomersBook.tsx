@@ -95,12 +95,12 @@ export default function HappyCustomersBook({
     [activeIndex, count, exitingIndex]
   );
 
-  // Auto-scroll every 2 seconds (paused immediately while user holds or zooms)
+  // Auto-scroll every 1.5 seconds (paused immediately while user holds or zooms)
   useEffect(() => {
     if (count <= 1 || isPaused || exitingIndex !== null) return;
     const timer = window.setInterval(() => {
       advance(1);
-    }, 2000);
+    }, 1500);
     return () => window.clearInterval(timer);
   }, [advance, count, exitingIndex, isPaused]);
 
