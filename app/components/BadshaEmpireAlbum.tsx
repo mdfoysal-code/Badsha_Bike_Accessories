@@ -66,7 +66,7 @@ function MagazinePageFace({
               src={item.photo_url}
               alt={item.title}
               priority
-              sizes="(max-width: 640px) 88vw, 420px"
+              sizes="(max-width: 640px) 88vw, (max-width: 768px) 540px, 640px"
               className="object-cover object-center transition-transform duration-500 group-hover:scale-[1.03]"
             />
 
@@ -243,12 +243,12 @@ export default function BadshaEmpireAlbum({
   }));
 
   return (
-    <div className="mx-auto w-full max-w-[440px]">
-      {/* Tall Portrait Rolled-Spine Single-Page Magazine Book (consistent on mobile & web) */}
+    <div className="mx-auto w-full max-w-[440px] sm:max-w-[580px] md:max-w-[700px]">
+      {/* Strictly Fixed-Size Rolled-Spine Magazine Book (never stretches/shrinks with text length) */}
       <div
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
-        className="relative mx-auto flex w-full items-stretch drop-shadow-[0_26px_55px_rgba(0,0,0,0.52)]"
+        className="relative mx-auto flex h-[560px] w-full items-stretch drop-shadow-[0_26px_55px_rgba(0,0,0,0.52)] sm:h-[660px] md:h-[760px]"
         style={{ perspective: "2200px" }}
       >
         {/* Left Rolled Cylindrical Page Spine (matching the reference photo) */}
@@ -256,7 +256,7 @@ export default function BadshaEmpireAlbum({
           aria-hidden="true"
           onClick={() => canPrev && triggerFlip("prev")}
           title={canPrev ? (isBangla ? "আগের পাতা" : "Previous page") : undefined}
-          className={`relative z-30 w-10 shrink-0 rounded-l-[16px] rounded-r-[4px] sm:w-12 ${
+          className={`relative z-30 w-10 shrink-0 rounded-l-[16px] rounded-r-[4px] sm:w-14 md:w-16 ${
             canPrev ? "cursor-pointer" : ""
           }`}
           style={{
@@ -268,11 +268,11 @@ export default function BadshaEmpireAlbum({
         />
 
         {/* Right Main Flat White Page + Stacked Right Edges */}
-        <div className="relative min-h-[540px] flex-1 rounded-r-[5px] bg-white pr-[7px] sm:min-h-[610px] sm:pr-[9px]">
+        <div className="relative h-full min-h-0 flex-1 rounded-r-[5px] bg-white pr-[7px] sm:pr-[10px]">
           {/* Stacked paper edge lines on far right */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-y-[2px] right-0 w-[7px] rounded-r-[4px] sm:w-[9px]"
+            className="pointer-events-none absolute inset-y-[2px] right-0 w-[7px] rounded-r-[4px] sm:w-[10px]"
             style={{
               backgroundImage:
                 "repeating-linear-gradient(to right, #e7e6e1 0px, #ffffff 1px, #d1d0cb 2px, #f6f5f2 3px)",
@@ -280,7 +280,7 @@ export default function BadshaEmpireAlbum({
           />
 
           {/* Underlying Static Page */}
-          <div className="relative h-full min-h-[540px] w-full overflow-hidden rounded-r-[3px] sm:min-h-[610px]">
+          <div className="relative h-full w-full overflow-hidden rounded-r-[3px]">
             <MagazinePageFace
               item={baseItem}
               pageNum={baseIdx + 1}
