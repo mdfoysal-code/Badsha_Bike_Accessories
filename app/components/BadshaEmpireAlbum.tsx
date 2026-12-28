@@ -1,8 +1,12 @@
 "use client";
 
-/* eslint-disable @next/next/no-img-element */
-
-import { useCallback, useEffect, useRef, useState, type TouchEvent as ReactTouchEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type TouchEvent as ReactTouchEvent,
+} from "react";
 import ImageLightbox from "./ImageLightbox";
 import SmartImage from "./SmartImage";
 
@@ -14,72 +18,60 @@ export interface EmpireHistoryItem {
   photo_url: string;
 }
 
-type AlbumPage =
-  | { kind: "entry"; item: EmpireHistoryItem; pageNum: number }
-  | { kind: "cover"; pageNum: number };
-
 function formatPage(n: number): string {
   return String(n).padStart(2, "0");
 }
 
-function LayFlatPage({
-  page,
-  side,
+function MagazinePageFace({
+  item,
+  pageNum,
+  totalPages,
   isBangla,
   onZoom,
 }: {
-  page: AlbumPage;
-  side: "left" | "right";
+  item: EmpireHistoryItem | null;
+  pageNum: number;
+  totalPages: number;
   isBangla: boolean;
-  onZoom?: (item: EmpireHistoryItem) => void;
+  onZoom?: () => void;
 }) {
-  const isLeft = side === "left";
-
   return (
-    <div
-      className={`relative h-full w-full overflow-hidden bg-white select-none ${
-        isLeft ? "rounded-l-[3px]" : "rounded-r-[3px]"
-      }`}
-    >
-      {/* Lay-flat full-bleed photo with subtle glossy highlight & spine curve */}
-      {page.kind === "entry" ? (
-        <>
-          <SmartImage
-            src={page.item.photo_url}
-            alt={page.item.title}
-            sizes="(max-width: 768px) 48vw, 460px"
-            className="object-cover object-center"
-          />
+    <div className="relative flex h-full w-full flex-col overflow-hidden bg-gradient-to-br from-[#ffffff] via-[#fafaf8] to-[#efeee9] text-[#1a1a1a] select-none">
+      {/* Subtle gutter shadow along the left edge next to the rolled spine */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-y-0 left-0 z-10 w-8 bg-gradient-to-r from-black/[0.16] via-black/[0.05] to-transparent sm:w-12"
+      />
 
-          {/* Bottom soft gradient for title / year / story */}
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/35 to-transparent px-3 pb-2.5 pt-10 text-white sm:px-5 sm:pb-4 sm:pt-14">
-            {page.item.year_label && (
-              <span className="mb-1 inline-block rounded-full bg-white/20 px-2 py-0.5 font-mono text-[9px] font-bold tracking-wider text-white backdrop-blur-md sm:text-[10px]">
-                {page.item.year_label}
-              </span>
-            )}
-            <p className="line-clamp-1 text-xs font-extrabold tracking-tight drop-shadow sm:text-base">
-              {page.item.title}
-            </p>
-            {page.item.story && (
-              <p className="mt-0.5 line-clamp-2 text-[10px] leading-snug text-white/85 sm:text-xs">
-                {page.item.story}
-              </p>
-            )}
-          </div>
+      {item ? (
+        <div className="flex h-full min-h-0 flex-col p-4 pl-6 sm:p-7 sm:pl-10">
+          {/* Top Big Photo Area (~62% height) — tap/click to zoom */}
+          <div
+            onClick={(e) => {
+              e.stopPropagation();
+              onZoom?.();
+            }}
+            role="button"
+            tabIndex={0}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                onZoom?.();
+              }
+            }}
+            aria-label={`Zoom ${item.title}`}
+            className="group relative aspect-[4/3] w-full shrink-0 cursor-zoom-in overflow-hidden rounded-lg bg-[#e8e6df] shadow-[0_6px_18px_-4px_rgba(0,0,0,0.18),inset_0_0_0_1px_rgba(0,0,0,0.06)] sm:aspect-[16/11]"
+          >
+            <SmartImage
+              src={item.photo_url}
+              alt={item.title}
+              priority
+              sizes="(max-width: 768px) 88vw, 660px"
+              className="object-cover object-center transition-transform duration-500 group-hover:scale-[1.03]"
+            />
 
-          {onZoom && (
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                onZoom(page.item);
-              }}
-              aria-label="Zoom history photo"
-              className={`absolute top-2.5 z-20 flex h-7 w-7 cursor-pointer items-center justify-center rounded-full bg-black/50 text-white opacity-85 backdrop-blur-sm transition hover:scale-105 hover:bg-black/75 hover:opacity-100 ${
-                isLeft ? "left-2.5" : "right-2.5"
-              }`}
-            >
+            {/* Zoom pill indicator */}
+            <span className="absolute right-2.5 top-2.5 z-20 inline-flex items-center gap-1 rounded-full bg-black/60 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-sm transition group-hover:bg-black/80">
               <svg
                 className="h-3.5 w-3.5"
                 fill="none"
@@ -93,42 +85,60 @@ function LayFlatPage({
                   d="M21 21l-4.35-4.35M11 18a7 7 0 100-14 7 7 0 000 14zm0-10v6m-3-3h6"
                 />
               </svg>
-            </button>
-          )}
-        </>
+              {isBangla ? "জুম" : "Zoom"}
+            </span>
+          </div>
+
+          {/* Bottom Story Section */}
+          <div className="mt-4 flex min-h-0 flex-1 flex-col justify-between sm:mt-5">
+            <div className="min-h-0 flex-1 overflow-y-auto pr-1">
+              <div className="flex flex-wrap items-center gap-2">
+                {item.year_label && (
+                  <span className="inline-block rounded-full bg-[#1a1a1a] px-2.5 py-0.5 font-mono text-[11px] font-bold tracking-wider text-white sm:text-xs">
+                    {item.year_label}
+                  </span>
+                )}
+                <h3 className="font-['Times_New_Roman',Times,serif] text-xl font-bold leading-snug text-[#111] sm:text-2xl">
+                  {item.title}
+                </h3>
+              </div>
+
+              {item.story ? (
+                <p className="mt-2.5 whitespace-pre-line text-sm leading-relaxed text-neutral-700 sm:text-[15px] sm:leading-7">
+                  {item.story}
+                </p>
+              ) : (
+                <p className="mt-2 text-xs italic text-neutral-400">
+                  {isBangla
+                    ? "বাদশা এম্পায়ারের একটি স্মরণীয় মুহূর্ত।"
+                    : "A proud milestone from the journey of Badsha Empire."}
+                </p>
+              )}
+            </div>
+
+            {/* Clean Editorial Page Footer */}
+            <div className="mt-3 flex items-center justify-between border-t border-black/10 pt-2.5 text-[11px] tracking-[0.14em] text-neutral-500">
+              <span className="font-semibold uppercase">
+                History of Badsha Empire
+              </span>
+              <span className="font-mono font-bold text-neutral-600">
+                {formatPage(pageNum)} / {formatPage(totalPages)}
+              </span>
+            </div>
+          </div>
+        </div>
       ) : (
-        <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-[#f8f7f4] via-[#efede7] to-[#e4e1d8] px-4 text-center text-[#1a1a1a]">
-          <img
-            src="/logo-badsha.png"
-            alt="Badsha Empire"
-            className="mb-3 h-14 w-14 rounded-full bg-black object-contain p-1.5 shadow-md sm:h-16 sm:w-16"
-          />
-          <p className="font-['Times_New_Roman',Times,serif] text-base font-bold tracking-wide text-[#111] sm:text-xl">
-            Badsha Empire
+        <div className="flex h-full flex-col items-center justify-center px-6 py-16 text-center">
+          <p className="font-['Times_New_Roman',Times,serif] text-2xl font-bold text-[#111] sm:text-3xl">
+            History of Badsha Empire
           </p>
-          <p className="mt-1 max-w-[190px] text-[11px] leading-relaxed text-neutral-600 sm:text-xs">
+          <p className="mt-2 max-w-xs text-sm text-neutral-500">
             {isBangla
-              ? "শুরু থেকে আজ পর্যন্ত আমাদের পথচলার গল্প"
-              : "Our Journey, Milestones & Legacy"}
+              ? "শুরু থেকে আজ পর্যন্ত আমাদের পথচলার গল্প ও ছবি শীঘ্রই যুক্ত হবে।"
+              : "Our journey, milestones, and stories will appear here soon."}
           </p>
         </div>
       )}
-
-      {/* Lay-flat curved center spine crease */}
-      <div
-        aria-hidden="true"
-        className={`pointer-events-none absolute inset-y-0 z-10 w-9 sm:w-14 ${
-          isLeft
-            ? "right-0 bg-gradient-to-l from-black/30 via-black/10 to-transparent"
-            : "left-0 bg-gradient-to-r from-black/25 via-black/[0.07] to-transparent"
-        }`}
-      />
-
-      {/* Subtle top-light sheen on glossy album paper */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/15 via-transparent to-black/10"
-      />
     </div>
   );
 }
@@ -142,59 +152,31 @@ export default function BadshaEmpireAlbum({
   isDark: boolean;
   isBangla: boolean;
 }) {
-  const pages: AlbumPage[] = [];
-  if (entries.length === 0) {
-    pages.push({ kind: "cover", pageNum: 1 }, { kind: "cover", pageNum: 2 });
-  } else {
-    entries.forEach((item, idx) => {
-      pages.push({ kind: "entry", item, pageNum: idx + 1 });
-    });
-    if (pages.length % 2 !== 0) {
-      pages.push({ kind: "cover", pageNum: pages.length + 1 });
-    }
-  }
-
-  const totalSpreads = Math.max(1, Math.ceil(pages.length / 2));
-  const [spread, setSpread] = useState(0);
+  const count = entries.length;
+  const [pageIndex, setPageIndex] = useState(0);
   const [flipState, setFlipState] = useState<{
     dir: "next" | "prev";
-    fromSpread: number;
-    toSpread: number;
+    fromIdx: number;
+    toIdx: number;
     active: boolean;
   } | null>(null);
-  const [zoomItem, setZoomItem] = useState<EmpireHistoryItem | null>(null);
+  const [zoomIndex, setZoomIndex] = useState<number | null>(null);
+
   const touchStartXRef = useRef<number | null>(null);
   const flipTimerRef = useRef<number | null>(null);
 
-  const safeSpread = Math.min(spread, totalSpreads - 1);
-
-  // Preload adjacent spread photos in the background so page flips are instant
-  useEffect(() => {
-    const adjacentIndices = [
-      (safeSpread + 1) * 2,
-      (safeSpread + 1) * 2 + 1,
-      (safeSpread - 1) * 2,
-      (safeSpread - 1) * 2 + 1,
-    ];
-    for (const idx of adjacentIndices) {
-      const p = pages[idx];
-      if (p?.kind === "entry" && p.item.photo_url) {
-        const preloader = new window.Image();
-        preloader.src = p.item.photo_url;
-      }
-    }
-  }, [safeSpread, entries.length]); // eslint-disable-line react-hooks/exhaustive-deps
+  const safeIndex = count > 0 ? Math.min(pageIndex, count - 1) : 0;
 
   const triggerFlip = useCallback(
     (dir: "next" | "prev") => {
-      if (flipState) return;
-      const target = dir === "next" ? safeSpread + 1 : safeSpread - 1;
-      if (target < 0 || target >= totalSpreads) return;
+      if (flipState || count <= 1) return;
+      const target = dir === "next" ? safeIndex + 1 : safeIndex - 1;
+      if (target < 0 || target >= count) return;
 
       setFlipState({
         dir,
-        fromSpread: safeSpread,
-        toSpread: target,
+        fromIdx: safeIndex,
+        toIdx: target,
         active: false,
       });
 
@@ -206,12 +188,29 @@ export default function BadshaEmpireAlbum({
 
       if (flipTimerRef.current) window.clearTimeout(flipTimerRef.current);
       flipTimerRef.current = window.setTimeout(() => {
-        setSpread(target);
+        setPageIndex(target);
         setFlipState(null);
-      }, 650);
+      }, 640);
     },
-    [flipState, safeSpread, totalSpreads]
+    [count, flipState, safeIndex]
   );
+
+  // Preload next & previous page photos so page flips are instant
+  useEffect(() => {
+    if (count <= 1) return;
+    for (const idx of [safeIndex + 1, safeIndex - 1]) {
+      if (idx >= 0 && idx < count && entries[idx]?.photo_url) {
+        const pre = new window.Image();
+        pre.src = entries[idx].photo_url;
+      }
+    }
+  }, [count, entries, safeIndex]);
+
+  useEffect(() => {
+    return () => {
+      if (flipTimerRef.current) window.clearTimeout(flipTimerRef.current);
+    };
+  }, []);
 
   function handleTouchStart(e: ReactTouchEvent<HTMLDivElement>) {
     if (e.touches.length !== 1) return;
@@ -226,140 +225,125 @@ export default function BadshaEmpireAlbum({
     else if (dx > 45) triggerFlip("prev");
   }
 
-  const leftUnderIndex =
-    flipState && flipState.dir === "prev"
-      ? flipState.toSpread * 2
-      : safeSpread * 2;
-  const rightUnderIndex =
-    flipState && flipState.dir === "next"
-      ? flipState.toSpread * 2 + 1
-      : safeSpread * 2 + 1;
+  const baseIdx =
+    flipState && flipState.dir === "next" ? flipState.toIdx : safeIndex;
+  const baseItem = count > 0 ? entries[baseIdx] : null;
 
-  const leftPage = pages[leftUnderIndex] ?? pages[0];
-  const rightPage = pages[rightUnderIndex] ?? pages[1] ?? pages[0];
+  const flipFrontItem =
+    flipState && count > 0
+      ? entries[flipState.dir === "next" ? flipState.fromIdx : flipState.toIdx]
+      : null;
 
-  const flipFrontPage = flipState
-    ? flipState.dir === "next"
-      ? pages[flipState.fromSpread * 2 + 1]
-      : pages[flipState.toSpread * 2 + 1]
-    : null;
-  const flipBackPage = flipState
-    ? flipState.dir === "next"
-      ? pages[flipState.toSpread * 2]
-      : pages[flipState.fromSpread * 2]
-    : null;
+  const canPrev = safeIndex > 0 && !flipState;
+  const canNext = safeIndex < count - 1 && !flipState;
 
-  const canPrev = safeSpread > 0 && !flipState;
-  const canNext = safeSpread < totalSpreads - 1 && !flipState;
+  const lightboxMedia = entries.map((e) => ({
+    media_type: "image" as const,
+    media_url: e.photo_url,
+  }));
 
   return (
-    <div className="mx-auto w-full max-w-4xl">
-      {/* White Hardcover Lay-Flat Album with Stacked Page Edges */}
+    <div className="mx-auto w-full max-w-3xl">
+      {/* Large Rolled-Spine Single-Page Magazine Book */}
       <div
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
-        className="relative mx-auto w-full"
+        className="relative mx-auto flex w-full items-stretch drop-shadow-[0_26px_55px_rgba(0,0,0,0.52)]"
         style={{ perspective: "2200px" }}
       >
-        {/* Crisp White Hardcover Frame */}
-        <div className="relative rounded-[10px] bg-gradient-to-b from-[#ffffff] via-[#f5f5f3] to-[#e9e8e4] p-[6px] shadow-[0_24px_60px_-14px_rgba(0,0,0,0.55),0_8px_22px_-6px_rgba(0,0,0,0.35)] ring-1 ring-black/15 sm:rounded-[14px] sm:p-[9px]">
-          {/* Stacked paper-page edges on left & right (like the reference lay-flat album) */}
+        {/* Left Rolled Cylindrical Page Spine (matching the reference photo) */}
+        <div
+          aria-hidden="true"
+          onClick={() => canPrev && triggerFlip("prev")}
+          title={canPrev ? (isBangla ? "আগের পাতা" : "Previous page") : undefined}
+          className={`relative z-30 w-10 shrink-0 rounded-l-[16px] rounded-r-[4px] sm:w-16 md:w-20 ${
+            canPrev ? "cursor-pointer" : ""
+          }`}
+          style={{
+            background:
+              "linear-gradient(to right, #f3f2ee 0%, #ffffff 30%, #f0efeb 58%, #d2d1cc 84%, #a8a7a2 100%)",
+            boxShadow:
+              "inset 0 6px 10px -4px rgba(255,255,255,0.9), inset 0 -8px 12px -4px rgba(0,0,0,0.14), 6px 0 18px -4px rgba(0,0,0,0.28)",
+          }}
+        />
+
+        {/* Right Main Flat White Page + Stacked Right Edges */}
+        <div className="relative min-h-[500px] flex-1 rounded-r-[5px] bg-white pr-[7px] sm:min-h-[620px] sm:pr-[10px]">
+          {/* Stacked paper edge lines on far right */}
           <div
-            className="relative grid aspect-[1.6/1] w-full grid-cols-2 rounded-[4px] bg-white px-[5px] py-[2px] sm:px-[9px] sm:py-[3px]"
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-[2px] right-0 w-[7px] rounded-r-[4px] sm:w-[10px]"
             style={{
               backgroundImage:
-                "repeating-linear-gradient(to right, #e5e4df 0px, #ffffff 1px, #d8d7d2 2px, #f7f7f5 3px)",
+                "repeating-linear-gradient(to right, #e7e6e1 0px, #ffffff 1px, #d1d0cb 2px, #f6f5f2 3px)",
             }}
-          >
-            {/* Left Full-Bleed Page */}
-            <div
-              onClick={() => canPrev && triggerFlip("prev")}
-              className={`relative h-full min-h-0 w-full min-w-0 overflow-hidden ${
-                canPrev ? "cursor-pointer" : ""
-              }`}
-            >
-              <LayFlatPage
-                page={leftPage}
-                side="left"
-                isBangla={isBangla}
-                onZoom={setZoomItem}
-              />
-            </div>
+          />
 
-            {/* Right Full-Bleed Page */}
-            <div
-              onClick={() => canNext && triggerFlip("next")}
-              className={`relative h-full min-h-0 w-full min-w-0 overflow-hidden ${
-                canNext ? "cursor-pointer" : ""
-              }`}
-            >
-              <LayFlatPage
-                page={rightPage}
-                side="right"
-                isBangla={isBangla}
-                onZoom={setZoomItem}
-              />
-            </div>
-
-            {/* Center Lay-Flat Seam */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-y-[2px] left-1/2 z-20 w-[2px] -translate-x-1/2 bg-black/25 sm:inset-y-[3px]"
+          {/* Underlying Static Page */}
+          <div className="relative h-full min-h-[500px] w-full overflow-hidden rounded-r-[3px] sm:min-h-[620px]">
+            <MagazinePageFace
+              item={baseItem}
+              pageNum={baseIdx + 1}
+              totalPages={Math.max(1, count)}
+              isBangla={isBangla}
+              onZoom={() => count > 0 && setZoomIndex(baseIdx)}
             />
-
-            {/* 3D Turning Full-Bleed Leaf */}
-            {flipState && flipFrontPage && flipBackPage && (
-              <div
-                className="pointer-events-none absolute inset-y-[2px] right-[5px] z-30 w-[calc(50%-5px)] origin-left transition-transform duration-[640ms] ease-[cubic-bezier(0.45,0.05,0.25,1)] sm:inset-y-[3px] sm:right-[9px] sm:w-[calc(50%-9px)]"
-                style={{
-                  transformStyle: "preserve-3d",
-                  transform:
-                    flipState.dir === "next"
-                      ? flipState.active
-                        ? "rotateY(-180deg)"
-                        : "rotateY(0deg)"
-                      : flipState.active
-                        ? "rotateY(0deg)"
-                        : "rotateY(-180deg)",
-                }}
-              >
-                <div
-                  className="absolute inset-0 shadow-[-12px_0_30px_rgba(0,0,0,0.35)]"
-                  style={{ backfaceVisibility: "hidden" }}
-                >
-                  <LayFlatPage
-                    page={flipFrontPage}
-                    side="right"
-                    isBangla={isBangla}
-                  />
-                </div>
-                <div
-                  className="absolute inset-0 shadow-[12px_0_30px_rgba(0,0,0,0.35)]"
-                  style={{
-                    backfaceVisibility: "hidden",
-                    transform: "rotateY(180deg)",
-                  }}
-                >
-                  <LayFlatPage
-                    page={flipBackPage}
-                    side="left"
-                    isBangla={isBangla}
-                  />
-                </div>
-              </div>
-            )}
           </div>
+
+          {/* 3D Turning Page Leaf (hinged at the left rolled spine) */}
+          {flipState && flipFrontItem && (
+            <div
+              className="pointer-events-none absolute inset-y-0 left-0 right-[7px] z-20 origin-left transition-transform duration-[620ms] ease-[cubic-bezier(0.45,0.05,0.25,1)] sm:right-[10px]"
+              style={{
+                transformStyle: "preserve-3d",
+                transform:
+                  flipState.dir === "next"
+                    ? flipState.active
+                      ? "rotateY(-165deg)"
+                      : "rotateY(0deg)"
+                    : flipState.active
+                      ? "rotateY(0deg)"
+                      : "rotateY(-165deg)",
+              }}
+            >
+              {/* Front of turning page */}
+              <div
+                className="absolute inset-0 overflow-hidden rounded-r-[3px] shadow-[-10px_0_30px_rgba(0,0,0,0.3)]"
+                style={{ backfaceVisibility: "hidden" }}
+              >
+                <MagazinePageFace
+                  item={flipFrontItem}
+                  pageNum={
+                    (flipState.dir === "next"
+                      ? flipState.fromIdx
+                      : flipState.toIdx) + 1
+                  }
+                  totalPages={Math.max(1, count)}
+                  isBangla={isBangla}
+                />
+              </div>
+
+              {/* Clean white back of turning paper leaf */}
+              <div
+                className="absolute inset-0 rounded-l-[3px] bg-gradient-to-l from-[#f7f6f2] via-[#ecebe6] to-[#deddd7] shadow-[10px_0_30px_rgba(0,0,0,0.25)]"
+                style={{
+                  backfaceVisibility: "hidden",
+                  transform: "rotateY(180deg)",
+                }}
+              />
+            </div>
+          )}
         </div>
       </div>
 
-      {/* Bottom Album Navigation */}
-      <div className="mt-4 flex items-center justify-center gap-3">
+      {/* Bottom Magazine Page Navigation */}
+      <div className="mt-5 flex items-center justify-center gap-3">
         <button
           type="button"
           onClick={() => triggerFlip("prev")}
           disabled={!canPrev}
           aria-label="Previous history page"
-          className={`inline-flex cursor-pointer items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-bold backdrop-blur-md transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-35 sm:text-sm ${
+          className={`inline-flex cursor-pointer items-center gap-1.5 rounded-xl border px-4 py-2 text-xs font-bold backdrop-blur-md transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-35 sm:text-sm ${
             isDark
               ? "elev-btn-dark border-[#262626] bg-black/80 text-white hover:bg-[#262626]"
               : "elev-btn-light border-[#dbdbdb] bg-white/90 text-black hover:bg-[#efefef]"
@@ -382,15 +366,13 @@ export default function BadshaEmpireAlbum({
         </button>
 
         <span
-          className={`rounded-full border px-3.5 py-1.5 font-mono text-xs font-bold backdrop-blur-md ${
+          className={`rounded-full border px-4 py-1.5 font-mono text-xs font-bold backdrop-blur-md ${
             isDark
               ? "elev-surface-dark border-[#262626] bg-black/75 text-white/85"
               : "elev-surface-light border-[#dbdbdb] bg-white/90 text-black/80"
           }`}
         >
-          {formatPage(safeSpread * 2 + 1)}–
-          {formatPage(Math.min(safeSpread * 2 + 2, pages.length))} /{" "}
-          {formatPage(pages.length)}
+          {formatPage(safeIndex + 1)} / {formatPage(Math.max(1, count))}
         </span>
 
         <button
@@ -398,7 +380,7 @@ export default function BadshaEmpireAlbum({
           onClick={() => triggerFlip("next")}
           disabled={!canNext}
           aria-label="Next history page"
-          className={`inline-flex cursor-pointer items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-bold backdrop-blur-md transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-35 sm:text-sm ${
+          className={`inline-flex cursor-pointer items-center gap-1.5 rounded-xl border px-4 py-2 text-xs font-bold backdrop-blur-md transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-35 sm:text-sm ${
             isDark
               ? "elev-btn-dark border-[#262626] bg-black/80 text-white hover:bg-[#262626]"
               : "elev-btn-light border-[#dbdbdb] bg-white/90 text-black hover:bg-[#efefef]"
@@ -421,17 +403,17 @@ export default function BadshaEmpireAlbum({
         </button>
       </div>
 
-      {/* Fullscreen Zoom Lightbox */}
-      {zoomItem && (
+      {/* Fullscreen Zoomable Lightbox */}
+      {zoomIndex !== null && entries[zoomIndex] && (
         <ImageLightbox
-          media={[{ media_type: "image", media_url: zoomItem.photo_url }]}
-          initialIndex={0}
+          media={lightboxMedia}
+          initialIndex={zoomIndex}
           title={
-            zoomItem.year_label
-              ? `${zoomItem.year_label} · ${zoomItem.title}`
-              : zoomItem.title
+            entries[zoomIndex].year_label
+              ? `${entries[zoomIndex].year_label} · ${entries[zoomIndex].title}`
+              : entries[zoomIndex].title
           }
-          onClose={() => setZoomItem(null)}
+          onClose={() => setZoomIndex(null)}
         />
       )}
     </div>

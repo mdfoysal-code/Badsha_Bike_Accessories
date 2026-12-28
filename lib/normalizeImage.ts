@@ -12,8 +12,8 @@ const PRESETS: Record<ImagePreset, PresetConfig> = {
   bike: { width: 960, height: 960, focalY: 0.5 },
   // 1:1 square Polaroid window (slightly top-biased so faces are never cropped out)
   "happy-customer": { width: 900, height: 900, focalY: 0.32 },
-  // Lay-flat half-spread album page
-  "empire-history": { width: 900, height: 1050, focalY: 0.4 },
+  // Large 4:3 top photo area on rolled-spine magazine page
+  "empire-history": { width: 1200, height: 900, focalY: 0.4 },
 };
 
 function loadImage(file: File): Promise<HTMLImageElement> {

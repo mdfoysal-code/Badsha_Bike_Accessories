@@ -23,10 +23,10 @@ function WashiTape({ mirrored }: { mirrored: boolean }) {
   return (
     <div
       aria-hidden="true"
-      className={`pointer-events-none absolute -top-3.5 z-20 h-7 w-24 sm:-top-4 sm:h-8 sm:w-28 ${
+      className={`pointer-events-none absolute -top-4 z-20 h-8 w-28 sm:-top-5 sm:h-10 sm:w-36 ${
         mirrored
-          ? "-right-3 rotate-[24deg]"
-          : "-left-3 -rotate-[24deg]"
+          ? "-right-4 rotate-[24deg]"
+          : "-left-4 -rotate-[24deg]"
       }`}
     >
       <svg
@@ -191,14 +191,14 @@ export default function HappyCustomersBook({
   }));
 
   return (
-    <div className="mx-auto flex w-full max-w-xl flex-col items-center py-4 select-none">
+    <div className="mx-auto flex w-full max-w-2xl flex-col items-center py-6 select-none">
       {/* Stacked Mirrored Polaroid Stage */}
       <div
         onPointerDown={handlePointerDown}
         onPointerUp={handlePointerUp}
         onPointerLeave={handlePointerCancel}
         onPointerCancel={handlePointerCancel}
-        className="relative flex h-[360px] w-full cursor-grab items-center justify-center touch-pan-y active:cursor-grabbing sm:h-[430px]"
+        className="relative flex h-[430px] w-full cursor-grab items-center justify-center touch-pan-y active:cursor-grabbing sm:h-[530px] md:h-[580px]"
       >
         {stackItems.map(({ item, idx, layer }) => {
           const isTop = layer === 0;
@@ -235,9 +235,9 @@ export default function HappyCustomersBook({
                 transition:
                   "transform 520ms cubic-bezier(0.22, 1, 0.36, 1), opacity 460ms ease, box-shadow 300ms ease",
               }}
-              className={`absolute w-[250px] rounded-[4px] bg-white p-3 pb-10 sm:w-[310px] sm:p-3.5 sm:pb-12 ${
+              className={`absolute w-[300px] rounded-[5px] bg-white p-3.5 pb-12 sm:w-[390px] sm:p-4 sm:pb-14 md:w-[440px] md:p-5 md:pb-16 ${
                 isTop
-                  ? "shadow-[0_22px_50px_-10px_rgba(0,0,0,0.55),0_8px_20px_-6px_rgba(0,0,0,0.32)]"
+                  ? "shadow-[0_24px_55px_-10px_rgba(0,0,0,0.58),0_8px_22px_-6px_rgba(0,0,0,0.34)]"
                   : "shadow-[0_14px_30px_-10px_rgba(0,0,0,0.42)]"
               }`}
             >
@@ -250,7 +250,7 @@ export default function HappyCustomersBook({
                   src={item.photo_url}
                   alt={item.customer_name}
                   priority={isTop}
-                  sizes="(max-width: 640px) 260px, 320px"
+                  sizes="(max-width: 640px) 310px, (max-width: 768px) 400px, 450px"
                   className="object-cover object-center"
                 />
 
@@ -285,12 +285,12 @@ export default function HappyCustomersBook({
               </div>
 
               {/* Polaroid Bottom White Chin Caption */}
-              <div className="mt-2.5 flex items-baseline justify-between gap-2 px-0.5 text-[#1a1a1a]">
-                <p className="truncate text-sm font-extrabold tracking-tight sm:text-base">
+              <div className="mt-3 flex items-baseline justify-between gap-2 px-1 text-[#1a1a1a]">
+                <p className="truncate text-base font-extrabold tracking-tight sm:text-lg">
                   {item.customer_name}
                 </p>
                 {item.bike_model && (
-                  <p className="shrink-0 truncate text-[11px] font-semibold text-neutral-500">
+                  <p className="shrink-0 truncate text-xs font-semibold text-neutral-500 sm:text-sm">
                     {item.bike_model}
                   </p>
                 )}
